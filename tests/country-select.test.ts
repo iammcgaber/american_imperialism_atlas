@@ -1,0 +1,41 @@
+import { describe, expect, it } from 'vitest'
+import { mount } from '@vue/test-utils'
+import PrimeVue from 'primevue/config'
+import Select from 'primevue/select'
+import CountrySelect from '@/components/CountrySelect.vue'
+
+function mountSelect(counts = new Map([['IR', 2]])) {
+  return mount(CountrySelect, {
+    props: { counts },
+    attachTo: document.body,
+    global: { plugins: [PrimeVue], components: { Select } },
+  })
+}
+
+describe('CountrySelect', () => {
+  it('has a label tied to the focusable control', () => {
+    const wrapper = mountSelect()
+    const label = wrapper.get('label')
+    expect(label.text()).toBe('Find a country')
+    const target = document.getElementById(label.attributes('for')!)
+    expect(target).not.toBeNull()
+    expect(target!.tabIndex).toBe(0)
+    wrapper.unmount()
+  })
+
+  it('offers every supported country, including ones missing from the map, with counts', () => {
+    const wrapper = mountSelect()
+    const options = wrapper.getComponent(Select).props('options') as { code: string; label: string }[]
+    expect(options).toHaveLength(250)
+    expect(options.find((o) => o.code === 'GD')?.label).toBe('Grenada')
+    expect(options.find((o) => o.code === 'IR')?.label).toBe('Iran (2 documented)')
+    wrapper.unmount()
+  })
+
+  it('emits the chosen country code', async () => {
+    const wrapper = mountSelect()
+    wrapper.getComponent(Select).vm.$emit('update:modelValue', 'SG')
+    expect(wrapper.emitted('select')).toEqual([['SG']])
+    wrapper.unmount()
+  })
+})
