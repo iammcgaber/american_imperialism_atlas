@@ -210,9 +210,9 @@ export const quizQuestionFrontmatterSchema = z
   .object({
     id: slugSchema,
     question: z.string().min(10).max(300),
-    /** Shown in this order. Two to six plain-text choices. */
+    /** Two to six plain-text choices. The app shuffles them each round, so none may depend on its position. */
     choices: z.array(z.string().min(1).max(160)).min(2).max(6),
-    /** Zero-based index of the correct choice. */
+    /** Zero-based index of the correct choice, in the order written here. */
     answer: z.number().int().min(0),
     /** Countries the answer is about, linked to the map after answering. */
     countries: z.array(countryCodeSchema).default([]),

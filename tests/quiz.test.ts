@@ -4,8 +4,8 @@ import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { checkQuestions } from '@/content/validate'
 import { renderCitedBody } from '@/data/citations'
-import { loadQuestions, questionCount, shuffle } from '@/data/quiz'
-import type { Source } from '@/data/types'
+import { loadQuestions, questionCount, shuffle, shuffleChoices } from '@/data/quiz'
+import type { QuizQuestion, Source } from '@/data/types'
 
 const root = join(import.meta.dirname, '..')
 const read = (folder: string) =>
@@ -43,6 +43,24 @@ describe('shuffle', () => {
   })
 })
 
+describe('shuffleChoices', () => {
+  const question = { id: 'q', choices: ['right', 'b', 'c', 'd'], answer: 0 } as QuizQuestion
+
+  it('moves the choices and keeps the answer on the same text', () => {
+    let seed = 0.37
+    const random = () => (seed = (seed * 9301 + 0.49297) % 1)
+    const positions = new Set<number>()
+    for (let i = 0; i < 40; i++) {
+      const shuffled = shuffleChoices(question, random)
+      expect([...shuffled.choices].sort()).toEqual([...question.choices].sort())
+      expect(shuffled.choices[shuffled.answer]).toBe('right')
+      positions.add(shuffled.answer)
+    }
+    expect(positions.size).toBeGreaterThan(1)
+    expect(question.choices).toEqual(['right', 'b', 'c', 'd'])
+  })
+})
+
 describe('renderCitedBody', () => {
   const sources = [
     { id: 'alpha', title: 'Alpha' },
@@ -72,6 +90,18 @@ describe('renderCitedBody', () => {
   it('removes comments, including nested openers', () => {
     const { paragraphs } = renderCitedBody('Kept <!-<!-- note -->- note --> text [@alpha].', sources)
     expect(paragraphs[0]![0]).toEqual({ kind: 'text', text: 'Kept text' })
+  })
+
+  it('renders every key of a group with a prefix, so no source goes missing', () => {
+    const { paragraphs, cited } = renderCitedBody('Claim [see @alpha; @beta, p. 2].', sources)
+    expect(cited.map((item) => item.source.id)).toEqual(['alpha', 'beta'])
+    expect(paragraphs[0]![1]).toEqual({
+      kind: 'cite',
+      refs: [
+        { n: 1, sourceId: 'alpha', prefix: 'see', locator: undefined },
+        { n: 2, sourceId: 'beta', prefix: undefined, locator: 'p. 2' },
+      ],
+    })
   })
 
   it('leaves email-like text alone and skips unknown keys', () => {

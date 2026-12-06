@@ -4,12 +4,15 @@
  * data rather than HTML, so templates render it with text interpolation and no
  * `v-html`.
  */
+import { findCitationGroups } from '@/content/citation-syntax'
 import type { Source } from './types'
 
 export interface CitationRef {
   /** 1-based number of the source in the order it is first cited. */
   n: number
   sourceId: string
+  /** Text before the key, e.g. "see". */
+  prefix?: string
   /** Page or other locator, e.g. "p. 4". */
   locator?: string
 }
@@ -21,9 +24,6 @@ export interface RenderedBody {
   /** Sources in citation order, numbered to match the references. */
   cited: Array<{ n: number; source: Source }>
 }
-
-const CITATION_GROUP = /\[([^\]\n]*?@[a-z0-9][^\]\n]*)\]/g
-const CITATION_ITEM = /^@([a-z0-9]+(?:-[a-z0-9]+)*)(?:\s*,\s*(.+))?$/
 
 /**
  * Removes HTML comments (authors' notes). The output is only ever rendered as
@@ -67,18 +67,18 @@ export function renderCitedBody(body: string, sources: Source[]): RenderedBody {
     if (!text || /^#{1,6}\s/.test(text)) continue
     const segments: Segment[] = []
     let last = 0
-    for (const match of text.matchAll(CITATION_GROUP)) {
-      const before = text.slice(last, match.index).replace(/\s+$/, '')
+    for (const group of findCitationGroups(text)) {
+      // Groups the content checks reject stay as written rather than vanish.
+      if (!group.parsed.ok) continue
+      const before = text.slice(last, group.index).replace(/\s+$/, '')
       if (before) segments.push({ kind: 'text', text: before })
       const refs: CitationRef[] = []
-      for (const item of match[1]!.split(';')) {
-        const parsed = CITATION_ITEM.exec(item.trim())
-        if (!parsed) continue
-        const n = number(parsed[1]!)
-        if (n !== undefined) refs.push({ n, sourceId: parsed[1]!, locator: parsed[2]?.trim() })
+      for (const item of group.parsed.items) {
+        const n = number(item.key)
+        if (n !== undefined) refs.push({ n, sourceId: item.key, prefix: item.prefix, locator: item.locator })
       }
       if (refs.length) segments.push({ kind: 'cite', refs })
-      last = match.index + match[0].length
+      last = group.index + group.text.length
     }
     const rest = text.slice(last)
     if (rest) segments.push({ kind: 'text', text: rest })

@@ -60,8 +60,8 @@ The quiz at `/quiz` is informational: it keeps no score between visits and store
 ---
 id: laos-most-bombed-per-person     # same as the file name
 question: Measured per person, which country is the most heavily bombed in history?
-choices: [Laos, Vietnam, Cambodia, North Korea]   # 2 to 6, shown in this order
-answer: 0                           # zero-based index of the correct choice
+choices: [Laos, Vietnam, Cambodia, North Korea]   # 2 to 6, shuffled each round
+answer: 0                           # zero-based index of the correct choice, as written
 countries: [LA]                     # optional: countries to link on the map
 related: []                         # optional: ids of entries in content/interventions
 sources: [...]                      # same format and rules as an entry: 2+, one primary
@@ -76,7 +76,8 @@ The explanation shown after answering. Every paragraph cites [@obama-2016-laos].
   measure (per person or in total, invaded or "militarily involved"); put that qualifier in the question and explain it
   in the answer.
 - When a claim is one author's count or argument rather than an established fact, say whose it is in the question.
-- Distractors should be plausible but clearly wrong according to the sources.
+- Distractors should be plausible but clearly wrong according to the sources. The app shuffles the choices, so
+  don't write choices like "All of the above" that depend on their position.
 - `pnpm content:check` validates questions too, including that `related` ids exist.
 
 ## Licensing

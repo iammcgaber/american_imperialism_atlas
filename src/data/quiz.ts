@@ -28,3 +28,15 @@ export function shuffle<T>(items: readonly T[], random: () => number = Math.rand
   }
   return result
 }
+
+/**
+ * A copy of the question with its choices in a random order and `answer`
+ * pointing at the same choice, so the correct answer's position can't be learned.
+ */
+export function shuffleChoices(question: QuizQuestion, random: () => number = Math.random): QuizQuestion {
+  const order = shuffle(
+    question.choices.map((_, index) => index),
+    random,
+  )
+  return { ...question, choices: order.map((index) => question.choices[index]!), answer: order.indexOf(question.answer) }
+}

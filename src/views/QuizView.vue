@@ -18,7 +18,7 @@
       </Message>
 
       <section v-else-if="finished" class="mt-8 rounded-lg border border-surface-200 p-6 text-center dark:border-surface-700">
-        <h2 class="text-2xl font-semibold">You answered {{ correctCount }} of {{ order.length }} correctly</h2>
+        <h2 ref="summary" tabindex="-1" class="rounded-sm text-2xl font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">You answered {{ correctCount }} of {{ order.length }} correctly</h2>
         <p class="mt-2 text-muted-color">Play again for a new order, or explore the countries on the map.</p>
         <div class="mt-6 flex flex-wrap justify-center gap-2">
           <Button label="Play again" icon="pi pi-refresh" @click="restart" />
@@ -62,11 +62,14 @@
           </li>
         </ul>
 
-        <div v-if="answered" ref="result" class="mt-6 scroll-mt-4" aria-live="polite">
-          <Message :severity="picked === current.answer ? 'success' : 'warn'" :closable="false">
-            <template v-if="picked === current.answer">Correct.</template>
-            <template v-else>Not quite. The answer is “{{ current.choices[current.answer] }}.”</template>
-          </Message>
+        <div v-if="answered" ref="result" class="mt-6 scroll-mt-4">
+          <!-- Focus lands here after an answer, since the button that was pressed is now disabled. -->
+          <div ref="feedback" tabindex="-1" class="rounded-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
+            <Message :severity="picked === current.answer ? 'success' : 'warn'" :closable="false">
+              <template v-if="picked === current.answer">Correct.</template>
+              <template v-else>Not quite. The answer is “{{ current.choices[current.answer] }}.”</template>
+            </Message>
+          </div>
 
           <CitedExplanation class="mt-4" :body="current.body" :sources="current.sources" :id-prefix="current.id" />
 
@@ -105,14 +108,14 @@ import type { RouteLocationRaw } from 'vue-router'
 import CitedExplanation from '@/components/CitedExplanation.vue'
 import { interventionIndex } from '@/data/content'
 import { countryName } from '@/data/countries'
-import { loadQuestions, shuffle } from '@/data/quiz'
+import { loadQuestions, shuffle, shuffleChoices } from '@/data/quiz'
 import type { QuizQuestion } from '@/data/types'
 
 const letters = 'ABCDEF'
 
 const state = ref<'loading' | 'ready' | 'error'>('loading')
 const questions = ref<QuizQuestion[]>([])
-/** This round's question order. Nothing here outlives the page. */
+/** This round's questions, in a fresh order with their choices shuffled. Nothing here outlives the page. */
 const order = ref<QuizQuestion[]>([])
 const position = ref(0)
 const picked = ref<number | null>(null)
@@ -120,6 +123,8 @@ const correctCount = ref(0)
 const finished = ref(false)
 const heading = useTemplateRef<HTMLElement>('heading')
 const result = useTemplateRef<HTMLElement>('result')
+const feedback = useTemplateRef<HTMLElement>('feedback')
+const summary = useTemplateRef<HTMLElement>('summary')
 
 const current = computed(() => order.value[position.value])
 const answered = computed(() => picked.value !== null)
@@ -166,11 +171,14 @@ function pick(index: number) {
 }
 
 /**
- * On small screens the explanation renders below the fold, so bring it into
- * view. Instant when the reader prefers reduced motion.
+ * The pressed button is now disabled, so move focus to the feedback (keyboard
+ * and screen reader users keep their place), and bring the explanation into
+ * view, which on small screens renders below the fold. The scroll is instant
+ * when the reader prefers reduced motion.
  */
 async function revealResult() {
   await nextTick()
+  feedback.value?.focus({ preventScroll: true })
   const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
   result.value?.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' })
 }
@@ -178,6 +186,8 @@ async function revealResult() {
 async function next() {
   if (position.value + 1 >= order.value.length) {
     finished.value = true
+    await nextTick()
+    summary.value?.focus()
     return
   }
   position.value++
@@ -186,18 +196,24 @@ async function next() {
   heading.value?.focus()
 }
 
-function restart() {
-  order.value = shuffle(questions.value)
+function newRound() {
+  order.value = shuffle(questions.value).map((question) => shuffleChoices(question))
   position.value = 0
   picked.value = null
   correctCount.value = 0
   finished.value = false
 }
 
+async function restart() {
+  newRound()
+  await nextTick()
+  heading.value?.focus()
+}
+
 onMounted(async () => {
   try {
     questions.value = await loadQuestions()
-    restart()
+    newRound()
     state.value = 'ready'
   } catch (error) {
     console.error(error)

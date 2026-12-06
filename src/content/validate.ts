@@ -4,6 +4,7 @@
  */
 import { parseFrontmatter } from '../../build/frontmatter.ts'
 import type { z } from 'zod'
+import { findCitationGroups } from './citation-syntax.ts'
 import {
   interventionFrontmatterSchema,
   quizQuestionFrontmatterSchema,
@@ -21,15 +22,11 @@ export type ParseResult = { ok: true; entry: Intervention; issues: [] } | { ok: 
 /** Longest quotation (in words) allowed from a third-party work. Keeps quotes short and attributed. */
 export const MAX_QUOTE_WORDS = 50
 
-/** A pandoc-style citation group: `[@key]`, `[@key, p. 12]`, `[@a; @b, ch. 3]`. */
-const CITATION_GROUP = /\[[^\]\n]*?@[a-z0-9][^\]\n]*\]/g
-const CITATION_KEY = /@([a-z0-9]+(?:-[a-z0-9]+)*)/g
-
 /** Every citation key used in a piece of Markdown, in order of first use. */
 export function citedKeys(markdown: string): string[] {
   const keys = new Set<string>()
-  for (const group of markdown.match(CITATION_GROUP) ?? []) {
-    for (const match of group.matchAll(CITATION_KEY)) keys.add(match[1]!)
+  for (const group of findCitationGroups(markdown)) {
+    if (group.parsed.ok) for (const item of group.parsed.items) keys.add(item.key)
   }
   return [...keys]
 }
@@ -86,6 +83,14 @@ function excerpt(text: string): string {
  * every paragraph and list item cites, no images or embeds, no long quotations.
  */
 export function checkBody(body: string, sources: readonly { id: string }[], report: (message: string) => void): void {
+  for (const group of findCitationGroups(body)) {
+    if (!group.parsed.ok) {
+      report(
+        `Unsupported citation syntax "${group.text}". Use [@key], [@key, p. 4], [see @key] or [@a; @b] (see docs/citation-style.md)`,
+      )
+    }
+  }
+
   const sourceIds = new Set(sources.map((source) => source.id))
   const cited = citedKeys(body)
   for (const key of cited) {

@@ -93,3 +93,17 @@ describe('checkQuestions', () => {
     expect(issues.map((issue) => issue.message)).toEqual(['related: no entry "nowhere-2000" in content/interventions'])
   })
 })
+
+describe('citation syntax', () => {
+  it('accepts prefixes and suppressed authors, and counts every key', () => {
+    expect(messages(question({ body: 'A claim [see @alpha; also @beta, p. 4].' }))).toEqual([])
+    expect(messages(question({ body: 'A claim [-@alpha; @beta].' }))).toEqual([])
+  })
+
+  it('rejects bracketed text it cannot render instead of passing it', () => {
+    for (const group of ['[@alpha and @beta]', '[@alpha, p. 4 @beta]']) {
+      const found = messages(question({ body: `A claim ${group}. Cited [@alpha; @beta].` }))
+      expect(found.some((m) => m.startsWith('Unsupported citation syntax')), group).toBe(true)
+    }
+  })
+})
