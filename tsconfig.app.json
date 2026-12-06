@@ -8,5 +8,5 @@
     "noUnusedParameters": true,
     "noFallthroughCasesInSwitch": true
   },
-  "include": ["src/**/*.ts", "src/**/*.vue", "env.d.ts", "components.d.ts", "tests/**/*.ts"]
+  "include": ["src/**/*.ts", "src/**/*.vue", "env.d.ts", "components.d.ts"]
 }
