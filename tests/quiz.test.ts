@@ -69,6 +69,11 @@ describe('renderCitedBody', () => {
     })
   })
 
+  it('removes comments, including nested openers', () => {
+    const { paragraphs } = renderCitedBody('Kept <!-<!-- note -->- note --> text [@alpha].', sources)
+    expect(paragraphs[0]![0]).toEqual({ kind: 'text', text: 'Kept text' })
+  })
+
   it('leaves email-like text alone and skips unknown keys', () => {
     const { paragraphs, cited } = renderCitedBody('Write to name@example.org [@nobody].', sources)
     expect(cited).toEqual([])

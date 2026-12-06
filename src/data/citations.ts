@@ -25,10 +25,23 @@ export interface RenderedBody {
 const CITATION_GROUP = /\[([^\]\n]*?@[a-z0-9][^\]\n]*)\]/g
 const CITATION_ITEM = /^@([a-z0-9]+(?:-[a-z0-9]+)*)(?:\s*,\s*(.+))?$/
 
+/**
+ * Removes HTML comments (authors' notes). The output is only ever rendered as
+ * text, never as HTML, but this still repeats until nothing changes so that a
+ * nested `<!-<!-- -->-` can't leave a comment opener behind.
+ */
+function stripComments(text: string): string {
+  let previous: string
+  do {
+    previous = text
+    text = text.replace(/<!--[\s\S]*?-->/g, '')
+  } while (text !== previous)
+  return text
+}
+
 /** Drops the Markdown markers a plain-text explanation might use (emphasis, links, comments). */
 function plain(text: string): string {
-  return text
-    .replace(/<!--[\s\S]*?-->/g, '')
+  return stripComments(text)
     .replace(/\[([^\]]+)\]\((?:[^)]+)\)/g, '$1')
     .replace(/(\*\*|\*)(\S(?:.*?\S)?)\1/g, '$2')
 }
