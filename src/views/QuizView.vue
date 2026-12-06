@@ -62,7 +62,7 @@
           </li>
         </ul>
 
-        <div v-if="answered" class="mt-6" aria-live="polite">
+        <div v-if="answered" ref="result" class="mt-6 scroll-mt-4" aria-live="polite">
           <Message :severity="picked === current.answer ? 'success' : 'warn'" :closable="false">
             <template v-if="picked === current.answer">Correct.</template>
             <template v-else>Not quite. The answer is “{{ current.choices[current.answer] }}.”</template>
@@ -119,6 +119,7 @@ const picked = ref<number | null>(null)
 const correctCount = ref(0)
 const finished = ref(false)
 const heading = useTemplateRef<HTMLElement>('heading')
+const result = useTemplateRef<HTMLElement>('result')
 
 const current = computed(() => order.value[position.value])
 const answered = computed(() => picked.value !== null)
@@ -161,6 +162,17 @@ function pick(index: number) {
   if (answered.value || !current.value) return
   picked.value = index
   if (index === current.value.answer) correctCount.value++
+  void revealResult()
+}
+
+/**
+ * On small screens the explanation renders below the fold, so bring it into
+ * view. Instant when the reader prefers reduced motion.
+ */
+async function revealResult() {
+  await nextTick()
+  const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+  result.value?.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' })
 }
 
 async function next() {

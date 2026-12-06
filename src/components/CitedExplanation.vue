@@ -4,7 +4,7 @@
       <template v-for="(segment, s) in paragraph" :key="s">
         <template v-if="segment.kind === 'text'">{{ segment.text }}</template>
         <!-- prettier-ignore -->
-        <sup v-else class="ml-0.5 whitespace-nowrap">[<template v-for="(ref, r) in segment.refs" :key="r"><a :href="`#${idPrefix}-source-${ref.n}`" class="text-primary hover:underline" :title="ref.locator ? `${titleOf(ref.sourceId)}, ${ref.locator}` : titleOf(ref.sourceId)">{{ ref.n }}</a><template v-if="r < segment.refs.length - 1">, </template></template>]</sup>
+        <sup v-else class="-mx-1.5 whitespace-nowrap"><template v-for="(ref, r) in segment.refs" :key="r"><a :href="`#${idPrefix}-source-${ref.n}`" class="relative inline-block px-2 text-primary hover:underline after:absolute after:-inset-x-0.5 after:-inset-y-3 after:content-['']" :title="ref.locator ? `${titleOf(ref.sourceId)}, ${ref.locator}` : titleOf(ref.sourceId)">{{ ref.n }}</a><template v-if="r < segment.refs.length - 1">,</template></template></sup>
       </template>
     </p>
 
