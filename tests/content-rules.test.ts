@@ -1,4 +1,3 @@
-/// <reference types="node" />
 import { readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
@@ -106,6 +105,11 @@ describe('parseEntry', () => {
     expect(messages(entry({ sources: [noAccess, source('beta')] }))).toContain(
       'sources.0.accessed: Add the date you checked the URL',
     )
+  })
+
+  it('rejects unsupported country codes', () => {
+    const raw = entry().replace('countries: [IR]', 'countries: [SU]')
+    expect(messages(raw).some((message) => message.startsWith('countries.0:'))).toBe(true)
   })
 
   it('rejects unknown fields so typos do not slip through', () => {
