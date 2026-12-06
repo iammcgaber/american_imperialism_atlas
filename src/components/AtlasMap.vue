@@ -9,28 +9,45 @@
       <Message severity="error">{{ loadError }}</Message>
     </div>
 
-    <div
-      class="absolute bottom-6 left-3 z-[1000] rounded-md border border-surface-200 bg-surface-0/95 p-3 text-xs shadow-sm dark:border-surface-700 dark:bg-surface-900/95"
-    >
-      <p class="mb-2 font-semibold">Documented interventions</p>
-      <ul class="flex flex-col gap-1">
-        <li v-for="(item, i) in legend" :key="i" class="flex items-center gap-2">
-          <span class="inline-block h-3 w-5 rounded-sm border border-black/10" :style="{ background: item.color }" />
-          {{ item.label }}
-        </li>
-      </ul>
-      <p class="mt-2 flex items-center gap-2 border-t border-surface-200 pt-2 dark:border-surface-700">
-        <span class="atlas-cluster atlas-cluster--legend" aria-hidden="true">3</span>
-        Small countries, grouped
-      </p>
+    <div class="absolute bottom-6 left-3 z-[1000] flex flex-col items-start gap-2">
+      <div
+        :id="legendId"
+        class="rounded-md border border-surface-200 bg-surface-0/95 p-3 text-xs shadow-sm md:block dark:border-surface-700 dark:bg-surface-900/95"
+        :class="legendOpen ? 'block' : 'hidden'"
+      >
+        <p class="mb-2 font-semibold">Documented interventions</p>
+        <ul class="flex flex-col gap-1">
+          <li v-for="(item, i) in legend" :key="i" class="flex items-center gap-2">
+            <span class="inline-block h-3 w-5 rounded-sm border border-black/10" :style="{ background: item.color }" />
+            {{ item.label }}
+          </li>
+        </ul>
+        <p class="mt-2 flex items-center gap-2 border-t border-surface-200 pt-2 dark:border-surface-700">
+          <span class="atlas-cluster atlas-cluster--legend" aria-hidden="true">3</span>
+          Small countries, grouped
+        </p>
+      </div>
+      <!-- On phones the key starts closed so it doesn't cover a quarter of the map. -->
+      <Button
+        class="md:hidden!"
+        :label="legendOpen ? 'Hide key' : 'Map key'"
+        :icon="legendOpen ? 'pi pi-times' : 'pi pi-list'"
+        :aria-expanded="legendOpen"
+        :aria-controls="legendId"
+        severity="secondary"
+        size="small"
+        raised
+        @click="legendOpen = !legendOpen"
+      />
     </div>
   </div>
 </template>
 
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref, useTemplateRef, watch } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, useId, useTemplateRef, watch } from 'vue'
 import L from 'leaflet'
 import { MarkerClusterGroup, type ClusterEvent, type MarkerCluster } from 'leaflet.markercluster'
+import { countryPanelWidth } from '@/layout'
 import {
   COUNT_BUCKETS,
   bucketFor,
@@ -57,6 +74,9 @@ const legend = computed(() =>
     return { color: PALETTE[i], label }
   }),
 )
+
+const legendId = `map-key-${useId()}`
+const legendOpen = ref(false)
 
 const mapEl = useTemplateRef<HTMLDivElement>('mapEl')
 const loadError = ref<string | null>(null)
@@ -232,7 +252,7 @@ onMounted(async () => {
 /** Pans to the selected country, keeping it clear of the drawer on wide screens. */
 function focusSelected() {
   if (!map || !layer || !props.selected) return
-  const drawerWidth = window.matchMedia('(min-width: 768px)').matches ? 34 * 16 : 0
+  const drawerWidth = countryPanelWidth()
   const padding = { paddingTopLeft: [40, 40] as L.PointTuple, paddingBottomRight: [drawerWidth + 40, 40] as L.PointTuple }
 
   const marker = smallMarkers.get(props.selected)
