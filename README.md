@@ -52,6 +52,7 @@ Recommended editor setup: VS Code with the Vue (Official) extension (`.vscode/ex
 
 ```
 content/interventions/*.md   One Markdown file per intervention (YAML frontmatter + body)
+content/quiz/*.md            One Markdown file per quiz question (choices + cited explanation)
 build/content-plugin.ts      Vite plugin: parses frontmatter at build time, builds the index
 public/geo/                  Country boundaries (Natural Earth), fetched at runtime
 src/data/content.ts          The only module that reads content: index, per-country loading
@@ -59,6 +60,7 @@ src/stores/atlas.ts          Pinia store: counts per country, cache of loaded co
 src/router/index.ts          Routes and URL rules
 src/components/AtlasMap.vue  Leaflet choropleth, emits the clicked country
 src/components/CountryDrawer.vue  Drawer with a Timeline of the country's interventions
+src/views/QuizView.vue       /quiz: multiple choice questions, nothing stored between visits
 ```
 
 - **Index vs. details.** `virtual:atlas-index` is generated at build time from the frontmatter of every
@@ -82,6 +84,9 @@ than two sources or no primary source, or it embeds images or long quotations.
 - [CONTRIBUTING.md](CONTRIBUTING.md): how to add an entry, with a field reference.
 - [docs/citation-style.md](docs/citation-style.md): how sources are recorded and cited.
 - [docs/entry-template.md](docs/entry-template.md): a starting point for a new entry.
+
+Quiz questions in `content/quiz/` follow the same sourcing rules: the explanation shown after a reader
+answers must cite every paragraph. See "Adding a quiz question" in [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Deploying (DigitalOcean App Platform)
 

@@ -3,7 +3,13 @@
  * file system access, so the app, the CLI check and the tests share them.
  */
 import { parseFrontmatter } from '../../build/frontmatter.ts'
-import { interventionFrontmatterSchema, type Intervention } from './schema.ts'
+import type { z } from 'zod'
+import {
+  interventionFrontmatterSchema,
+  quizQuestionFrontmatterSchema,
+  type Intervention,
+  type QuizQuestion,
+} from './schema.ts'
 
 export interface ContentIssue {
   file: string
@@ -74,39 +80,13 @@ function excerpt(text: string): string {
   return flat.length > 70 ? `${flat.slice(0, 67)}...` : flat
 }
 
-/** Parse and validate one entry file. `file` is the path used in messages and for the id check. */
-export function parseEntry(raw: string, file: string): ParseResult {
-  const issues: ContentIssue[] = []
-  const report = (message: string) => issues.push({ file, message })
-
-  if (!/^---\r?\n/.test(raw)) {
-    report('Missing YAML frontmatter between --- lines at the top of the file')
-    return { ok: false, issues }
-  }
-  let split: ReturnType<typeof parseFrontmatter>
-  try {
-    split = parseFrontmatter(raw)
-  } catch (error) {
-    report(`Frontmatter is not valid YAML: ${(error as Error).message}`)
-    return { ok: false, issues }
-  }
-
-  const parsed = interventionFrontmatterSchema.safeParse(split.data)
-  if (!parsed.success) {
-    for (const issue of parsed.error.issues) {
-      report(`${issue.path.join('.') || '(frontmatter)'}: ${issue.message}`)
-    }
-    return { ok: false, issues }
-  }
-  const data = parsed.data
-  const body = split.body
-
-  const expectedId = file.split(/[\\/]/).pop()!.replace(/\.md$/, '')
-  if (data.id !== expectedId) report(`id "${data.id}" must match the file name "${expectedId}.md"`)
-
-  if (!body) report('The body is empty. Write the entry below the frontmatter, citing sources.')
-
-  const sourceIds = new Set(data.sources.map((source) => source.id))
+/**
+ * The citation and licensing rules for a Markdown body, shared by intervention
+ * entries and quiz questions: every cited key exists, every source is cited,
+ * every paragraph and list item cites, no images or embeds, no long quotations.
+ */
+export function checkBody(body: string, sources: readonly { id: string }[], report: (message: string) => void): void {
+  const sourceIds = new Set(sources.map((source) => source.id))
   const cited = citedKeys(body)
   for (const key of cited) {
     if (!sourceIds.has(key)) report(`Citation [@${key}] has no matching entry in sources`)
@@ -125,9 +105,103 @@ export function parseEntry(raw: string, file: string): ParseResult {
   for (const quote of longQuotes(body)) {
     report(`Quotation over ${MAX_QUOTE_WORDS} words; summarize in your own words instead: "${excerpt(quote)}"`)
   }
+}
+
+/**
+ * Split a content file into frontmatter and body, validate the frontmatter with
+ * `schema`, and check that its `id` matches the file name. Returns null after
+ * reporting when the file can't be used.
+ */
+function readContentFile<T extends { id: string }>(
+  raw: string,
+  file: string,
+  schema: z.ZodType<T>,
+  report: (message: string) => void,
+): { data: T; body: string } | null {
+  if (!/^---\r?\n/.test(raw)) {
+    report('Missing YAML frontmatter between --- lines at the top of the file')
+    return null
+  }
+  let split: ReturnType<typeof parseFrontmatter>
+  try {
+    split = parseFrontmatter(raw)
+  } catch (error) {
+    report(`Frontmatter is not valid YAML: ${(error as Error).message}`)
+    return null
+  }
+
+  const parsed = schema.safeParse(split.data)
+  if (!parsed.success) {
+    for (const issue of parsed.error.issues) {
+      report(`${issue.path.join('.') || '(frontmatter)'}: ${issue.message}`)
+    }
+    return null
+  }
+
+  const expectedId = file.split(/[\\/]/).pop()!.replace(/\.md$/, '')
+  if (parsed.data.id !== expectedId) report(`id "${parsed.data.id}" must match the file name "${expectedId}.md"`)
+  return { data: parsed.data, body: split.body }
+}
+
+/** Parse and validate one entry file. `file` is the path used in messages and for the id check. */
+export function parseEntry(raw: string, file: string): ParseResult {
+  const issues: ContentIssue[] = []
+  const report = (message: string) => issues.push({ file, message })
+
+  const read = readContentFile(raw, file, interventionFrontmatterSchema, report)
+  if (!read) return { ok: false, issues }
+  const { data, body } = read
+
+  if (!body) report('The body is empty. Write the entry below the frontmatter, citing sources.')
+  checkBody(body, data.sources, report)
 
   if (issues.length > 0) return { ok: false, issues }
   return { ok: true, entry: { ...data, body }, issues: [] }
+}
+
+export type QuestionParseResult = { ok: true; question: QuizQuestion; issues: [] } | { ok: false; issues: ContentIssue[] }
+
+/**
+ * Parse and validate one quiz question. The body is the explanation shown after
+ * the reader answers, and follows the same citation rules as an entry.
+ */
+export function parseQuestion(raw: string, file: string): QuestionParseResult {
+  const issues: ContentIssue[] = []
+  const report = (message: string) => issues.push({ file, message })
+
+  const read = readContentFile(raw, file, quizQuestionFrontmatterSchema, report)
+  if (!read) return { ok: false, issues }
+  const { data, body } = read
+
+  if (!body) report('The explanation is empty. Explain the answer below the frontmatter, citing sources.')
+  checkBody(body, data.sources, report)
+
+  if (issues.length > 0) return { ok: false, issues }
+  return { ok: true, question: { ...data, body }, issues: [] }
+}
+
+/**
+ * Validate the quiz questions. `interventionIds` are the known entry ids, so a
+ * question's `related` links can't point at an entry that doesn't exist.
+ */
+export function checkQuestions(
+  files: Record<string, string>,
+  interventionIds: Iterable<string>,
+): { questions: QuizQuestion[]; issues: ContentIssue[] } {
+  const known = new Set(interventionIds)
+  const questions: QuizQuestion[] = []
+  const issues: ContentIssue[] = []
+  for (const [file, raw] of Object.entries(files)) {
+    const result = parseQuestion(raw, file)
+    if (!result.ok) {
+      issues.push(...result.issues)
+      continue
+    }
+    const missing = result.question.related.filter((id) => !known.has(id))
+    for (const id of missing) issues.push({ file, message: `related: no entry "${id}" in content/interventions` })
+    if (missing.length === 0) questions.push(result.question)
+  }
+  return { questions, issues }
 }
 
 /** Validate a whole set of entries, including checks across files. */

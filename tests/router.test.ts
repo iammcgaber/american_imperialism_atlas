@@ -21,6 +21,10 @@ describe('router', () => {
     expect(route.params.event).toBe('guatemala-1954-coup')
   })
 
+  it('serves the quiz', async () => {
+    expect((await resolve('/quiz')).name).toBe('quiz')
+  })
+
   it('sends invalid codes and unknown paths to not-found', async () => {
     expect((await resolve('/country/IRAN')).name).toBe('not-found')
     expect((await resolve('/nope')).name).toBe('not-found')

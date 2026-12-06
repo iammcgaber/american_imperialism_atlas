@@ -8,6 +8,9 @@
         Atlas of American Imperialism
       </RouterLink>
       <nav class="flex items-center gap-1">
+        <RouterLink v-slot="{ navigate }" :to="{ name: 'quiz' }" custom>
+          <Button label="Quiz" text size="small" @click="navigate" />
+        </RouterLink>
         <RouterLink v-slot="{ navigate }" :to="{ name: 'about' }" custom>
           <Button label="About" text size="small" @click="navigate" />
         </RouterLink>

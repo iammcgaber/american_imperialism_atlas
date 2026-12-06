@@ -3,9 +3,9 @@
  * Only types are imported here, so Zod never reaches the client bundle.
  * The loader in ./content.ts is the only place that touches raw content.
  */
-import type { Intervention, Resource, Source, Video } from '@/content/schema'
+import type { Intervention, QuizQuestion, Resource, Source, Video } from '@/content/schema'
 
-export type { Resource, Source, Video }
+export type { QuizQuestion, Resource, Source, Video }
 
 /** "YYYY", "YYYY-MM" or "YYYY-MM-DD". */
 export type PartialDate = string

@@ -51,6 +51,34 @@ claim against the cited pages and updated `last_reviewed`.
 The machine-readable definition is [src/content/schema.ts](src/content/schema.ts). The check rejects unknown fields,
 so a typo in a field name fails loudly.
 
+## Adding a quiz question
+
+The quiz at `/quiz` is informational: it keeps no score between visits and stores nothing. Each question is one file,
+`content/quiz/<id>.md`, and is held to the same standard as an entry.
+
+```yaml
+---
+id: laos-most-bombed-per-person     # same as the file name
+question: Measured per person, which country is the most heavily bombed in history?
+choices: [Laos, Vietnam, Cambodia, North Korea]   # 2 to 6, shown in this order
+answer: 0                           # zero-based index of the correct choice
+countries: [LA]                     # optional: countries to link on the map
+related: []                         # optional: ids of entries in content/interventions
+sources: [...]                      # same format and rules as an entry: 2+, one primary
+status: draft
+last_reviewed: 2026-12-06
+---
+
+The explanation shown after answering. Every paragraph cites [@obama-2016-laos].
+```
+
+- Word the question so the answer is exactly what the sources say. Many popular "facts" depend on a definition or a
+  measure (per person or in total, invaded or "militarily involved"); put that qualifier in the question and explain it
+  in the answer.
+- When a claim is one author's count or argument rather than an established fact, say whose it is in the question.
+- Distractors should be plausible but clearly wrong according to the sources.
+- `pnpm content:check` validates questions too, including that `related` ids exist.
+
 ## Licensing
 
 By contributing you agree that your writing in `content/` is licensed under CC BY-SA 4.0 and your code under MIT, and

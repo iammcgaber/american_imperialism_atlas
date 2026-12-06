@@ -13,10 +13,12 @@ declare module 'vue' {
   export interface GlobalComponents {
     AtlasMap: typeof import('./src/components/AtlasMap.vue')['default']
     Button: typeof import('primevue/button')['default']
+    CitedExplanation: typeof import('./src/components/CitedExplanation.vue')['default']
     CountryDrawer: typeof import('./src/components/CountryDrawer.vue')['default']
     Drawer: typeof import('primevue/drawer')['default']
     InterventionCard: typeof import('./src/components/InterventionCard.vue')['default']
     Message: typeof import('primevue/message')['default']
+    ProgressBar: typeof import('primevue/progressbar')['default']
     RouterLink: typeof import('vue-router')['RouterLink']
     RouterView: typeof import('vue-router')['RouterView']
     Skeleton: typeof import('primevue/skeleton')['default']
