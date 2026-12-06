@@ -62,3 +62,20 @@ export function formatType(type: string): string {
   const label = type.replace(/-/g, ' ')
   return label.charAt(0).toUpperCase() + label.slice(1)
 }
+
+/**
+ * Picks a random country for the "Random" button. Draws from countries with at least one
+ * documented intervention, so the visitor always lands on a timeline with content, and skips
+ * the country already open so a press always moves somewhere new. Falls back to every
+ * supported country if nothing is documented yet.
+ */
+export function pickRandomCountry(
+  counts: ReadonlyMap<string, number>,
+  current: string | null = null,
+  random: () => number = Math.random,
+): string {
+  const documented = COUNTRY_CODES.filter((code) => (counts.get(code) ?? 0) > 0)
+  const pool = documented.length ? documented : COUNTRY_CODES
+  const choices = pool.length > 1 ? pool.filter((code) => code !== current) : pool
+  return choices[Math.min(Math.floor(random() * choices.length), choices.length - 1)]!
+}
