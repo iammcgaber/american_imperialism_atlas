@@ -2,9 +2,13 @@ import rawIndex from 'virtual:atlas-index'
 import type { InterventionDocument, InterventionIndexEntry, PartialDate } from './types'
 
 // One lazy chunk per intervention file; nothing loads until a country is opened.
+// The build guarantees each file's id equals its file name (build/content-index.ts).
 const modules = import.meta.glob<InterventionDocument>('/content/interventions/*.md', {
   import: 'default',
 })
+const loaders = new Map(
+  Object.entries(modules).map(([path, load]) => [path.slice(path.lastIndexOf('/') + 1, -'.md'.length), load]),
+)
 
 /** YAML reads `start: 1953` as a number; content dates are always strings in the app. */
 function normalizeDate(value: unknown): PartialDate | undefined {
@@ -46,7 +50,7 @@ export function entriesForCountry(index: InterventionIndexEntry[], code: string)
 }
 
 export async function loadIntervention(id: string): Promise<InterventionDocument> {
-  const load = modules[`/content/interventions/${id}.md`]
+  const load = loaders.get(id)
   if (!load) throw new Error(`No content file for intervention "${id}"`)
   return normalize(await load())
 }

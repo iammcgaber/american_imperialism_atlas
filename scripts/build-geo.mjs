@@ -17,9 +17,9 @@ if (!input) {
 const output = fileURLToPath(new URL('../public/geo/countries-110m.json', import.meta.url))
 const source = JSON.parse(readFileSync(input, 'utf8'))
 
-// Natural Earth uses "-99" where ISO has no code. Fall back to the "EH" fields
-// (France, Norway, Kosovo), then keep the feature without a code.
-const code = (...values) => values.find((v) => v && v !== '-99') ?? null
+// Prefer Natural Earth's "EH" code fields: the plain ISO fields use "-99" for France, Norway and
+// Kosovo and "CN-TW" for Taiwan. Features with no valid code (Somaliland, N. Cyprus) keep null.
+const code = (pattern, ...values) => values.find((v) => typeof v === 'string' && pattern.test(v)) ?? null
 const round = (n) => Math.round(n * 1000) / 1000
 const roundCoords = (c) => (typeof c[0] === 'number' ? c.map(round) : c.map(roundCoords))
 
@@ -28,8 +28,8 @@ const features = source.features.map((f) => {
   return {
     type: 'Feature',
     properties: {
-      iso2: code(p.ISO_A2, p.ISO_A2_EH),
-      iso3: code(p.ISO_A3, p.ISO_A3_EH, p.ADM0_A3),
+      iso2: code(/^[A-Z]{2}$/, p.ISO_A2_EH, p.ISO_A2),
+      iso3: code(/^[A-Z]{3}$/, p.ISO_A3_EH, p.ISO_A3, p.ADM0_A3),
       name: p.NAME,
     },
     geometry: { type: f.geometry.type, coordinates: roundCoords(f.geometry.coordinates) },
