@@ -105,7 +105,8 @@ function smallIconFor(country: SmallCountry): L.DivIcon {
   return L.divIcon({
     className: `atlas-small-country${selected ? ' atlas-small-country--selected' : ''}`,
     html: `<span style="background:${PALETTE[bucketFor(countForCode(country.iso2))]}"></span>`,
-    iconSize: [18, 18],
+    // The dot stays small, but the tappable area meets the 24px minimum target size for touch.
+    iconSize: [24, 24],
   })
 }
 
@@ -286,6 +287,8 @@ onBeforeUnmount(() => {
   justify-content: center;
 }
 .atlas-small-country span {
+  /* Without this the span stays inline and draws as a thin bar instead of a dot. */
+  display: block;
   width: 12px;
   height: 12px;
   border-radius: 9999px;
