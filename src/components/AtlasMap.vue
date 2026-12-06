@@ -242,6 +242,10 @@ onMounted(async () => {
         })
       },
     }).addTo(map)
+    // Chromium puts every clickable SVG path in the tab order, but a path has no name and ignores
+    // Enter, so ~180 silent tab stops sat between the header and the country panel. Keyboard and
+    // screen-reader users pick countries with the "Find a country" box instead.
+    layer.eachLayer((l) => (l as L.Path).getElement()?.setAttribute('tabindex', '-1'))
     buildSmallCountries(small)
     focusSelected()
   } catch (error) {
