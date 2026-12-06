@@ -18,6 +18,16 @@ is not copied here and is tracked with the content's sources instead.
   decimals by `scripts/build-geo.mjs`. Boundaries are shown for reference only and imply no position
   on disputed territory.
 
+### Natural Earth: Admin 0 Countries, 1:50m (small-country points)
+
+- **Files:** `public/geo/small-countries.json`
+- **Source:** Natural Earth v5.1.2,
+  [`ne_50m_admin_0_countries.geojson`](https://github.com/nvkelso/natural-earth-vector/blob/v5.1.2/geojson/ne_50m_admin_0_countries.geojson)
+- **License:** Public domain, as above.
+- **Changes:** `scripts/build-geo.mjs` keeps only the countries that the 1:110m shapes leave out or that are
+  smaller than 15,000 km² there, and for each keeps the ISO codes, the name and Natural Earth's label point
+  (`LABEL_X`/`LABEL_Y`, rounded to three decimals). No boundaries from this file are included.
+
 ## Libraries shipped in the built site
 
 These are installed from npm (not vendored) and bundled into `dist/` at build time.
@@ -28,6 +38,7 @@ These are installed from npm (not vendored) and bundled into `dist/` at build ti
 | [Vue Router](https://github.com/vuejs/router) | MIT | |
 | [Pinia](https://github.com/vuejs/pinia) | MIT | |
 | [Leaflet](https://github.com/Leaflet/Leaflet) | BSD-2-Clause | Requires its copyright notice in distributions; the map's attribution links to Leaflet and this file reproduces the notice below. |
+| [Leaflet.markercluster](https://github.com/Leaflet/Leaflet.markercluster) | MIT | Groups the small-country markers into numbered clusters. The MIT license asks that its notice be kept; it is reproduced below. |
 | [PrimeVue](https://primevue.org), `@primeuix/themes`, PrimeIcons | PrimeUI License (commercial, with a free Community License) | Needs a license key at build time (`VITE_PRIMEUI_LICENSE`). See https://primeui.dev/licenses. |
 
 ### Leaflet copyright notice
@@ -58,4 +69,29 @@ OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTE
 HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR
 TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
 SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+```
+
+### Leaflet.markercluster copyright notice
+
+```
+Copyright (c) 2012-2026 David Leaver and contributors
+
+Permission is hereby granted, free of charge, to any person obtaining
+a copy of this software and associated documentation files (the
+"Software"), to deal in the Software without restriction, including
+without limitation the rights to use, copy, modify, merge, publish,
+distribute, sublicense, and/or sell copies of the Software, and to
+permit persons to whom the Software is furnished to do so, subject to
+the following conditions:
+
+The above copyright notice and this permission notice shall be
+included in all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND
+NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE
+LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION
+OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION
+WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 ```

@@ -43,7 +43,7 @@ Without a license key the app still runs, but PrimeVue may show a license notice
 | `pnpm typecheck` | Type-checks the app and build tooling with `vue-tsc`. |
 | `pnpm build` | Type-checks, then builds the static site into `dist/`. |
 | `pnpm preview` | Serves `dist/` locally to check the production build. |
-| `pnpm geo:build <file>` | Regenerates the map boundaries (see `scripts/build-geo.mjs`). |
+| `pnpm geo:build <110m> <50m>` | Regenerates the map boundaries and small-country points (see `scripts/build-geo.mjs`). |
 
 Recommended editor setup: VS Code with the Vue (Official) extension (`.vscode/extensions.json`).
 
@@ -68,7 +68,11 @@ src/components/CountryDrawer.vue  Drawer with a Timeline of the country's interv
   - `/country/IR/iran-1953-coup` opens it and highlights that event.
   - Lowercase codes redirect to uppercase. Anything else is a 404 page.
 - **Map.** No tile server: countries are drawn from GeoJSON on a plain background, so the map needs no
-  API key and has no third-party tile terms. The 1:110m boundaries leave out some small states.
+  API key and has no third-party tile terms. The 1:110m boundaries leave out some small states (Grenada,
+  Singapore, Malta, most of the Caribbean and Pacific) and draw others too small to click, so those get a
+  marker at Natural Earth's label point instead (`public/geo/small-countries.json`). Markers that crowd
+  together merge into a numbered cluster ([Leaflet.markercluster](https://github.com/Leaflet/Leaflet.markercluster));
+  clicking a cluster zooms in, and clicking a marker opens the country like clicking its shape.
 
 The content format, citation style and validation are defined in the content docs (coming in a
 follow-up PR); the placeholder entries in `content/interventions/` are only there to exercise the UI.
