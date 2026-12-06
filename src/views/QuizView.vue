@@ -33,9 +33,9 @@
           <span>Question {{ position + 1 }} of {{ order.length }}</span>
           <Tag v-if="current.status === 'draft'" value="Draft" severity="warn" title="Not yet checked against its sources by a reviewer" />
         </div>
-        <ProgressBar :value="((position + (answered ? 1 : 0)) / order.length) * 100" :show-value="false" class="mt-2 h-1.5!" />
+        <ProgressBar aria-label="Quiz progress" :value="((position + (answered ? 1 : 0)) / order.length) * 100" :show-value="false" class="mt-2 h-1.5!" />
 
-        <h2 :id="`q-${current.id}`" ref="heading" tabindex="-1" class="mt-6 text-xl font-semibold leading-snug outline-none">
+        <h2 :id="`q-${current.id}`" ref="heading" tabindex="-1" class="mt-6 rounded-sm text-xl font-semibold leading-snug focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
           {{ current.question }}
         </h2>
 

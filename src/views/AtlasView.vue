@@ -1,5 +1,6 @@
 <template>
   <div class="relative h-full">
+    <h1 class="sr-only">World map of documented U.S. interventions</h1>
     <AtlasMap :counts="store.countsByCountry" :selected="code" @select="openCountry" />
     <CountryDrawer :code="code" :event="event" @close="router.push({ name: 'home' })" />
   </div>

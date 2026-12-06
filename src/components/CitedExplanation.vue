@@ -4,7 +4,7 @@
       <template v-for="(segment, s) in paragraph" :key="s">
         <template v-if="segment.kind === 'text'">{{ segment.text }}</template>
         <!-- prettier-ignore -->
-        <sup v-else class="-mx-1.5 whitespace-nowrap"><template v-for="(ref, r) in segment.refs" :key="r"><a :href="`#${idPrefix}-source-${ref.n}`" class="relative inline-block px-2 text-primary hover:underline after:absolute after:-inset-x-0.5 after:-inset-y-3 after:content-['']" :title="ref.locator ? `${titleOf(ref.sourceId)}, ${ref.locator}` : titleOf(ref.sourceId)">{{ ref.n }}</a><template v-if="r < segment.refs.length - 1">,</template></template></sup>
+        <sup v-else class="-mx-1.5 whitespace-nowrap"><template v-for="(ref, r) in segment.refs" :key="r"><a :href="`#${idPrefix}-source-${ref.n}`" class="relative inline-block px-2 text-primary underline hover:no-underline after:absolute after:-inset-x-0.5 after:-inset-y-3 after:content-['']" :title="ref.locator ? `${titleOf(ref.sourceId)}, ${ref.locator}` : titleOf(ref.sourceId)">{{ ref.n }}</a><template v-if="r < segment.refs.length - 1">,</template></template></sup>
       </template>
     </p>
 
@@ -15,7 +15,7 @@
           <span class="text-muted-color">{{ n }}.</span>
           <span>
             <span v-if="source.authors?.length">{{ formatNames(source.authors) }}. </span>
-            <a v-if="source.url" :href="source.url" target="_blank" rel="noopener noreferrer" class="text-primary hover:underline">
+            <a v-if="source.url" :href="source.url" target="_blank" rel="noopener noreferrer" class="text-primary underline hover:no-underline">
               {{ source.title }}
             </a>
             <span v-else>{{ source.title }}</span>

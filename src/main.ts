@@ -1,7 +1,7 @@
 import { createApp } from 'vue'
 import { createPinia } from 'pinia'
 import PrimeVue from 'primevue/config'
-import Aura from '@primeuix/themes/aura'
+import { atlasPreset } from './theme'
 import App from './App.vue'
 import { createAtlasRouter } from './router'
 import 'leaflet/dist/leaflet.css'
@@ -14,7 +14,7 @@ app.use(createPinia())
 app.use(createAtlasRouter())
 app.use(PrimeVue, {
   theme: {
-    preset: Aura,
+    preset: atlasPreset,
     options: { darkModeSelector: '.app-dark' },
   },
   // PrimeVue 5 license key, supplied at build time (see README). Never commit it.

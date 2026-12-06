@@ -26,7 +26,7 @@
       <h4 class="text-sm font-semibold">Sources</h4>
       <ol class="mt-1 list-decimal space-y-1 pl-5 text-sm">
         <li v-for="source in doc.sources" :key="source.id">
-          <a v-if="source.url" :href="source.url" target="_blank" rel="noopener noreferrer" class="text-primary hover:underline">
+          <a v-if="source.url" :href="source.url" target="_blank" rel="noopener noreferrer" class="text-primary underline hover:no-underline">
             {{ source.title }}
           </a>
           <span v-else>{{ source.title }}</span>
@@ -40,7 +40,7 @@
       <h4 class="text-sm font-semibold">Watch and read more</h4>
       <ul class="mt-1 space-y-1 text-sm">
         <li v-for="link in [...(doc.videos ?? []), ...(doc.resources ?? [])]" :key="link.url">
-          <a :href="link.url" target="_blank" rel="noopener noreferrer" class="text-primary hover:underline">
+          <a :href="link.url" target="_blank" rel="noopener noreferrer" class="text-primary underline hover:no-underline">
             {{ link.title }}
           </a>
         </li>

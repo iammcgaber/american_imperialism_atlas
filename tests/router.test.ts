@@ -82,4 +82,26 @@ describe('router', () => {
   it('unknown paths are not-found', async () => {
     expect((await setup().go('/nope')).name).toBe('not-found')
   })
+
+  it('gives fixed pages their own document title', async () => {
+    const { go } = setup()
+    await go('/about')
+    expect(document.title).toBe('About · Atlas of American Imperialism')
+    await go('/quiz')
+    expect(document.title).toBe('Quiz · Atlas of American Imperialism')
+    await go('/country/ZZ')
+    expect(document.title).toBe('Page not found · Atlas of American Imperialism')
+  })
+
+  it('leaves the title alone when a fixed-page navigation is cancelled', async () => {
+    const { router } = setup()
+    await router.push('/')
+    document.title = 'Iran · Atlas of American Imperialism'
+    // Start loading the lazy About page, then go to a country before it resolves.
+    const about = router.push('/about')
+    await router.push('/country/IR')
+    await about
+    expect(router.currentRoute.value.name).toBe('country')
+    expect(document.title).toBe('Iran · Atlas of American Imperialism')
+  })
 })

@@ -11,13 +11,20 @@ import { isCountryCode } from '@/data/countries'
 import { interventionIndex } from '@/data/content'
 import type { InterventionIndexEntry } from '@/data/types'
 
+export const SITE_TITLE = 'Atlas of American Imperialism'
+
 export const routes: RouteRecordRaw[] = [
   { path: '/', name: 'home', component: AtlasView },
   { path: '/country/:code', name: 'country', component: AtlasView },
   { path: '/country/:code/:event', name: 'event', component: AtlasView },
-  { path: '/quiz', name: 'quiz', component: () => import('@/views/QuizView.vue') },
-  { path: '/about', name: 'about', component: () => import('@/views/AboutView.vue') },
-  { path: '/:pathMatch(.*)*', name: 'not-found', component: () => import('@/views/NotFoundView.vue') },
+  { path: '/quiz', name: 'quiz', component: () => import('@/views/QuizView.vue'), meta: { title: 'Quiz' } },
+  { path: '/about', name: 'about', component: () => import('@/views/AboutView.vue'), meta: { title: 'About' } },
+  {
+    path: '/:pathMatch(.*)*',
+    name: 'not-found',
+    component: () => import('@/views/NotFoundView.vue'),
+    meta: { title: 'Page not found' },
+  },
 ]
 
 function notFound(to: RouteLocationNormalized): RouteLocationRaw {
@@ -65,5 +72,10 @@ export function createAtlasRouter(
 ) {
   const router = createRouter({ history, routes })
   router.beforeEach(createCountryGuard(index))
+  // Pages with a fixed title set it here; the atlas view titles itself after the selected country.
+  // Failed or cancelled navigations are skipped, so a slow fixed page can't retitle the page shown.
+  router.afterEach((to, _from, failure) => {
+    if (!failure && typeof to.meta.title === 'string') document.title = `${to.meta.title} · ${SITE_TITLE}`
+  })
   return router
 }

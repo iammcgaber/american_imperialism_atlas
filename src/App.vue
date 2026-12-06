@@ -37,11 +37,12 @@
           aria-label="Menu"
           aria-haspopup="true"
           :aria-controls="menuId"
+          :aria-expanded="menuOpen"
           text
           rounded
           @click="menu?.toggle($event)"
         />
-        <Menu :id="menuId" ref="menu" :model="menuItems" popup />
+        <Menu :id="menuId" ref="menu" :model="menuItems" popup @show="menuOpen = true" @hide="menuOpen = false" />
       </div>
     </header>
     <main class="min-h-0 flex-1">
@@ -51,11 +52,12 @@
 </template>
 
 <script setup lang="ts">
-import { computed, useId, useTemplateRef } from 'vue'
+import { computed, nextTick, ref, useId, useTemplateRef } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import type { MenuItem } from 'primevue/menuitem'
 import AppLogo from '@/components/AppLogo.vue'
 import CountrySelect from '@/components/CountrySelect.vue'
+import { COUNTRY_DRAWER_TITLE_ID } from '@/a11y'
 import { useAtlasStore } from '@/stores/atlas'
 import { useTheme } from '@/composables/useTheme'
 
@@ -64,14 +66,23 @@ const route = useRoute()
 const router = useRouter()
 const selectedCode = computed(() => (typeof route.params.code === 'string' ? route.params.code : null))
 
-function openCountry(code: string) {
-  router.push({ name: 'country', params: { code } })
+/**
+ * Opens a country picked in the search box and moves focus to the panel's heading, so keyboard and
+ * screen-reader users land on the timeline instead of having to tab across the map to reach it.
+ */
+async function openCountry(code: string) {
+  await router.push({ name: 'country', params: { code } })
+  await nextTick()
+  // The search box returns focus to itself as its list closes; move it on after that.
+  setTimeout(() => document.getElementById(COUNTRY_DRAWER_TITLE_ID)?.focus(), 0)
 }
 
 const { dark } = useTheme()
 
 const menu = useTemplateRef<{ toggle: (event: Event) => void }>('menu')
 const menuId = `site-menu-${useId()}`
+/** Tells screen readers whether the phone menu is open. */
+const menuOpen = ref(false)
 const menuItems = computed<MenuItem[]>(() => [
   { label: 'Quiz', icon: 'pi pi-question-circle', command: () => router.push({ name: 'quiz' }) },
   { label: 'About', icon: 'pi pi-info-circle', command: () => router.push({ name: 'about' }) },
