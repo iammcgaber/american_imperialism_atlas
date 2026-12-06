@@ -3,7 +3,8 @@
 This file records every piece of third-party material that is **checked into this repository**
 or **shipped in the built site**, with its source and license. Add an entry whenever you add
 such material. Material we only link to or embed from its owner (articles, videos, archives)
-is not copied here and is tracked with the content's sources instead.
+is not copied here and is tracked with the content's sources instead. The rules for what may be
+added are in [LICENSING.md](LICENSING.md).
 
 ## Data checked into the repository
 

@@ -1,0 +1,196 @@
+/**
+ * Content schema for atlas entries.
+ *
+ * One Markdown file per intervention lives in `content/interventions/<id>.md`.
+ * The YAML frontmatter is validated by `interventionFrontmatterSchema`; the
+ * Markdown body is checked by `checkEntry` in `./validate.ts` (every paragraph
+ * must cite a source, every cited key must exist).
+ *
+ * See CONTRIBUTING.md and docs/citation-style.md for the human-readable rules.
+ */
+import { z } from 'zod'
+import { isCountryCode } from '../data/countries.ts'
+
+/** Lowercase kebab-case identifier, e.g. `iran-1953-coup` or `frus-1952-54-iran`. */
+export const slugSchema = z
+  .string()
+  .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, 'Use lowercase kebab-case (a-z, 0-9, hyphens)')
+
+/**
+ * A partial ISO 8601 date: `1953`, `1953-08` or `1953-08-19`. A bare year
+ * written without quotes parses as a YAML number, so numbers are accepted too.
+ */
+export const partialDateSchema = z.preprocess(
+  (value) => (typeof value === 'number' ? String(value) : value),
+  z.string().regex(/^\d{4}(?:-(0[1-9]|1[0-2])(?:-(0[1-9]|[12]\d|3[01]))?)?$/, 'Use YYYY, YYYY-MM or YYYY-MM-DD'),
+)
+
+/** A full ISO 8601 calendar date, used for access and review dates. */
+export const isoDateSchema = z.iso.date()
+
+/** ISO 3166-1 alpha-2 country code, uppercase, e.g. `IR`. */
+export const countryCodeSchema = z
+  .string()
+  .refine(isCountryCode, 'Use a supported ISO 3166-1 alpha-2 code in upper case, e.g. IR (see src/data/countries.ts)')
+
+const httpsUrl = z.url({ protocol: /^https?$/ })
+
+export const INTERVENTION_TYPES = [
+  'annexation',
+  'assassination-plot',
+  'bombing',
+  'coup',
+  'covert-operation',
+  'economic-pressure',
+  'election-interference',
+  'invasion',
+  'military-aid',
+  'occupation',
+  'sanctions',
+  'war',
+] as const
+export const interventionTypeSchema = z.enum(INTERVENTION_TYPES)
+export type InterventionType = z.infer<typeof interventionTypeSchema>
+
+export const SOURCE_TYPES = [
+  'archival-collection',
+  'book',
+  'book-chapter',
+  'government-document',
+  'journal-article',
+  'news-article',
+  'report',
+  'video',
+  'web-page',
+] as const
+export const sourceTypeSchema = z.enum(SOURCE_TYPES)
+
+/**
+ * A bibliographic source. Field names follow CSL-JSON loosely so the list can
+ * be exported to Zotero or another reference manager later.
+ */
+export const sourceSchema = z
+  .object({
+    /** Citation key used in the body as `[@id]`. Unique within the entry. */
+    id: slugSchema,
+    type: sourceTypeSchema,
+    title: z.string().min(1),
+    /** People, as `Last, First`. Use `publisher` alone for institutional authors. */
+    authors: z.array(z.string().min(1)).optional(),
+    editors: z.array(z.string().min(1)).optional(),
+    /** Journal, book, series or site the item appears in. */
+    container: z.string().min(1).optional(),
+    publisher: z.string().min(1).optional(),
+    /** Publication date (YYYY, YYYY-MM or YYYY-MM-DD). Leave out only when the work is undated, e.g. some web pages. */
+    date: partialDateSchema.optional(),
+    edition: z.string().optional(),
+    volume: z.string().optional(),
+    issue: z.string().optional(),
+    pages: z.string().optional(),
+    isbn: z.string().optional(),
+    doi: z.string().regex(/^10\.\d{4,9}\/\S+$/, 'DOI without the https://doi.org/ prefix').optional(),
+    url: httpsUrl.optional(),
+    /** Date the URL was last checked. Required whenever `url` is set. */
+    accessed: isoDateSchema.optional(),
+    /** Snapshot in the Internet Archive or another archive, in case the URL rots. */
+    archived_url: httpsUrl.optional(),
+    /** Primary sources are documents from the time or from the actors; secondary are scholarship and reporting. */
+    kind: z.enum(['primary', 'secondary']),
+    note: z.string().optional(),
+  })
+  .strict()
+  .superRefine((source, ctx) => {
+    if (source.url && !source.accessed) {
+      ctx.addIssue({ code: 'custom', path: ['accessed'], message: 'Add the date you checked the URL' })
+    }
+    if (!source.url && !source.isbn && !source.doi && !source.publisher) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['url'],
+        message: 'A source needs a url, isbn, doi or publisher so readers can find it',
+      })
+    }
+  })
+export type Source = z.infer<typeof sourceSchema>
+
+/**
+ * A video shown on the entry. Videos are always embedded or linked from the
+ * platform that hosts them, never downloaded into the repo.
+ */
+export const videoSchema = z
+  .object({
+    title: z.string().min(1),
+    url: httpsUrl,
+    /** Channel, broadcaster or filmmaker. */
+    creator: z.string().min(1),
+    date: partialDateSchema.optional(),
+    platform: z.enum(['youtube', 'vimeo', 'archive-org', 'other']),
+    note: z.string().optional(),
+  })
+  .strict()
+export type Video = z.infer<typeof videoSchema>
+
+/** Further reading or external resources (not a source for a claim). */
+export const resourceSchema = z
+  .object({
+    title: z.string().min(1),
+    url: httpsUrl,
+    publisher: z.string().min(1),
+    note: z.string().optional(),
+  })
+  .strict()
+export type Resource = z.infer<typeof resourceSchema>
+
+/** Expand a partial date to its earliest or latest full date so ranges compare correctly. */
+export function dateBound(date: string, bound: 'earliest' | 'latest'): string {
+  const [year, month, day] = date.split('-')
+  if (day) return date
+  if (month) return `${year}-${month}-${bound === 'earliest' ? '01' : '31'}`
+  return bound === 'earliest' ? `${year}-01-01` : `${year}-12-31`
+}
+
+export const interventionFrontmatterSchema = z
+  .object({
+    /** Must equal the file name without `.md`. Used in URLs: /country/IR/iran-1953-coup. */
+    id: slugSchema,
+    title: z.string().min(1).max(120),
+    countries: z.array(countryCodeSchema).min(1),
+    start: partialDateSchema,
+    end: partialDateSchema.optional(),
+    types: z.array(interventionTypeSchema).min(1),
+    /** One or two plain sentences for map tooltips and list views. No citations here; the body carries them. */
+    summary: z.string().min(20).max(400),
+    sources: z.array(sourceSchema).min(2, 'Every entry needs at least two sources'),
+    videos: z.array(videoSchema).default([]),
+    resources: z.array(resourceSchema).default([]),
+    /** `draft` entries have not had a human fact-check against their sources yet. */
+    status: z.enum(['draft', 'reviewed']),
+    last_reviewed: isoDateSchema,
+  })
+  .strict()
+  .superRefine((entry, ctx) => {
+    if (entry.end && dateBound(entry.end, 'latest') < dateBound(entry.start, 'earliest')) {
+      ctx.addIssue({ code: 'custom', path: ['end'], message: 'end is before start' })
+    }
+    const seen = new Set<string>()
+    entry.sources.forEach((source, index) => {
+      if (seen.has(source.id)) {
+        ctx.addIssue({ code: 'custom', path: ['sources', index, 'id'], message: `Duplicate source id "${source.id}"` })
+      }
+      seen.add(source.id)
+    })
+    if (!entry.sources.some((source) => source.kind === 'primary')) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['sources'],
+        message: 'Include at least one primary source (a government record, archive or first-hand document)',
+      })
+    }
+  })
+
+export type InterventionFrontmatter = z.infer<typeof interventionFrontmatterSchema>
+
+/** A parsed entry: validated frontmatter plus the Markdown body. */
+export interface Intervention extends InterventionFrontmatter {
+  body: string
+}
