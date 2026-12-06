@@ -60,6 +60,7 @@ src/stores/atlas.ts          Pinia store: counts per country, cache of loaded co
 src/router/index.ts          Routes and URL rules
 src/components/AtlasMap.vue  Leaflet choropleth, emits the clicked country
 src/components/CountryDrawer.vue  Drawer with a Timeline of the country's interventions
+src/components/CountrySelect.vue  Searchable, keyboard-accessible country picker
 src/views/QuizView.vue       /quiz: multiple choice questions, nothing stored between visits
 ```
 
@@ -69,7 +70,16 @@ src/views/QuizView.vue       /quiz: multiple choice questions, nothing stored be
 - **Shareable URLs.** Countries use ISO 3166-1 alpha-2 codes:
   - `/country/IR` opens Iran's timeline.
   - `/country/IR/iran-1953-coup` opens it and highlights that event.
-  - Lowercase codes redirect to uppercase. Anything else is a 404 page.
+  - Lowercase codes redirect to uppercase. A global router guard checks every navigation
+    (including back/forward): unknown codes, events that don't exist and events that belong to a
+    different country all show the 404 page.
+  - Supported codes are listed in `src/data/countries.ts`: the 249 ISO codes plus `XK` (Kosovo).
+    Historical codes (SU, YU, DD) are not used; entries are filed under present-day countries.
+- **Content ids.** Each file's `id` must equal its file name (`iran-1953-coup.md` → `id: iran-1953-coup`).
+  A missing, mismatched or duplicate id fails the build and shows an error in `pnpm dev`.
+- **Finding a country without the map.** The searchable "Find a country" selector in the header lists
+  every supported country with its entry count. It works with the keyboard and screen readers, and
+  reaches countries too small for the map.
 - **Map.** No tile server: countries are drawn from GeoJSON on a plain background, so the map needs no
   API key and has no third-party tile terms. The 1:110m boundaries leave out some small states.
 

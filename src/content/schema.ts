@@ -9,6 +9,7 @@
  * See CONTRIBUTING.md and docs/citation-style.md for the human-readable rules.
  */
 import { z } from 'zod'
+import { isCountryCode } from '../data/countries.ts'
 
 /** Lowercase kebab-case identifier, e.g. `iran-1953-coup` or `frus-1952-54-iran`. */
 export const slugSchema = z
@@ -28,7 +29,9 @@ export const partialDateSchema = z.preprocess(
 export const isoDateSchema = z.iso.date()
 
 /** ISO 3166-1 alpha-2 country code, uppercase, e.g. `IR`. */
-export const countryCodeSchema = z.string().regex(/^[A-Z]{2}$/, 'Use an ISO 3166-1 alpha-2 code, e.g. IR')
+export const countryCodeSchema = z
+  .string()
+  .refine(isCountryCode, 'Use a supported ISO 3166-1 alpha-2 code in upper case, e.g. IR (see src/data/countries.ts)')
 
 const httpsUrl = z.url({ protocol: /^https?$/ })
 

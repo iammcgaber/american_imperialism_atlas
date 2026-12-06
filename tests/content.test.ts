@@ -5,8 +5,10 @@ import {
   entriesForCountry,
   interventionIndex,
   loadCountry,
+  loadIntervention,
   startYear,
 } from '@/data/content'
+import { isCountryCode } from '@/data/countries'
 import type { InterventionIndexEntry } from '@/data/types'
 
 const entry = (id: string, countries: string[], start: string): InterventionIndexEntry => ({
@@ -46,11 +48,26 @@ describe('content index', () => {
     expect(startYear('1954-06-27')).toBe(1954)
   })
 
-  it('lazy-loads full documents for a country', async () => {
-    const [first] = interventionIndex
-    const docs = await loadCountry(first!.countries[0]!)
-    expect(docs.some((d) => d.id === first!.id)).toBe(true)
-    expect(docs[0]!.sources.length).toBeGreaterThan(0)
-    expect(typeof docs[0]!.body).toBe('string')
+  it('loads the full document for every indexed intervention, with matching ids', async () => {
+    for (const entry of interventionIndex) {
+      const doc = await loadIntervention(entry.id)
+      expect(doc.id).toBe(entry.id)
+      expect(doc.countries).toEqual(entry.countries)
+      expect(typeof doc.body).toBe('string')
+    }
+  })
+
+  it('loads every country that has entries', async () => {
+    for (const code of countByCountry(interventionIndex).keys()) {
+      const docs = await loadCountry(code)
+      expect(docs.length).toBeGreaterThan(0)
+      expect(docs.every((d) => d.countries.includes(code))).toBe(true)
+    }
+  })
+
+  it('only uses supported country codes', () => {
+    for (const entry of interventionIndex) {
+      for (const code of entry.countries) expect(isCountryCode(code), `${entry.id}: ${code}`).toBe(true)
+    }
   })
 })
