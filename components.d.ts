@@ -11,6 +11,7 @@ export {}
 /* prettier-ignore */
 declare module 'vue' {
   export interface GlobalComponents {
+    AppLogo: typeof import('./src/components/AppLogo.vue')['default']
     AtlasMap: typeof import('./src/components/AtlasMap.vue')['default']
     Button: typeof import('primevue/button')['default']
     CitedExplanation: typeof import('./src/components/CitedExplanation.vue')['default']
@@ -18,6 +19,7 @@ declare module 'vue' {
     CountrySelect: typeof import('./src/components/CountrySelect.vue')['default']
     Drawer: typeof import('primevue/drawer')['default']
     InterventionCard: typeof import('./src/components/InterventionCard.vue')['default']
+    Menu: typeof import('primevue/menu')['default']
     Message: typeof import('primevue/message')['default']
     ProgressBar: typeof import('primevue/progressbar')['default']
     RouterLink: typeof import('vue-router')['RouterLink']

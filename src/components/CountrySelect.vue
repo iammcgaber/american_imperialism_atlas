@@ -16,12 +16,14 @@
       auto-option-focus
       empty-filter-message="No matching country"
       size="small"
-      class="w-56 md:w-72"
+      class="min-w-0 flex-1 md:w-72 md:flex-none"
       @update:model-value="(code: string | null) => code && emit('select', code)"
     />
     <Button
       label="Random"
       icon="pi pi-sparkles"
+      aria-label="Random country"
+      :pt="{ label: { class: 'hidden md:inline' } }"
       title="Open a random documented country"
       severity="secondary"
       outlined

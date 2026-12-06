@@ -33,6 +33,13 @@ describe('CountrySelect', () => {
     wrapper.unmount()
   })
 
+  it('keeps a name on the Random button when its label is hidden on phones', () => {
+    const wrapper = mountSelect()
+    const random = wrapper.getComponent(Button)
+    expect(random.attributes('aria-label')).toBe('Random country')
+    wrapper.unmount()
+  })
+
   it('emits the chosen country code', async () => {
     const wrapper = mountSelect()
     wrapper.getComponent(Select).vm.$emit('update:modelValue', 'SG')
