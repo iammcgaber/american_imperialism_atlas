@@ -6,7 +6,7 @@
  * - `virtual:atlas-index` is a small build-time index (id, title, countries, dates, types) of
  *   every intervention, so the map can shade countries without loading every file.
  * - Every file's `id` must equal its file name; a missing, mismatched or duplicate id fails the
- *   build (and shows the error overlay in dev).
+ *   build (and shows the error overlay in dev). So does any `url`/`*_url` that isn't http(s).
  *
  * Validation of the rest of the frontmatter (schema, citations) lives with the content tooling.
  */
@@ -14,7 +14,7 @@ import { readdirSync, readFileSync } from 'node:fs'
 import { basename, join, resolve } from 'node:path'
 import type { Plugin } from 'vite'
 import { parseFrontmatter } from './frontmatter.ts'
-import { buildIndex, checkId } from './content-index.ts'
+import { buildIndex, checkId, checkUrls } from './content-index.ts'
 
 const VIRTUAL_ID = 'virtual:atlas-index'
 const RESOLVED_ID = '\0' + VIRTUAL_ID
@@ -46,6 +46,7 @@ export function contentPlugin(contentDir = resolve(import.meta.dirname, '../cont
       if (!isContent(path)) return
       const { data, body } = parseFrontmatter(code)
       if (path.startsWith(interventionsDir)) checkId(basename(path), data)
+      checkUrls(basename(path), data)
       return { code: `export default ${JSON.stringify({ ...data, body })}`, map: null }
     },
     configureServer(server) {

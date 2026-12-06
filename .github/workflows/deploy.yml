@@ -1,0 +1,42 @@
+# Deploys main to DigitalOcean App Platform, but only after CI passes on that commit.
+# Needs, in the "production" environment (Settings > Environments):
+#   DIGITALOCEAN_ACCESS_TOKEN  a DigitalOcean token with App Platform read and write access
+#   VITE_PRIMEUI_LICENSE       the PrimeVue license key, substituted into .do/app.yaml at deploy
+name: Deploy
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# One deploy at a time, in order; never cancel one halfway.
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+jobs:
+  ci:
+    uses: ./.github/workflows/ci.yml
+
+  deploy:
+    name: Deploy to App Platform
+    needs: ci
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment:
+      name: production
+      url: ${{ steps.deploy.outputs.app && fromJSON(steps.deploy.outputs.app).live_url || '' }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - id: deploy
+        uses: digitalocean/app_action/deploy@v2
+        env:
+          VITE_PRIMEUI_LICENSE: ${{ secrets.VITE_PRIMEUI_LICENSE }}
+        with:
+          token: ${{ secrets.DIGITALOCEAN_ACCESS_TOKEN }}
+          print_build_logs: true

@@ -6,6 +6,7 @@ import tailwindcss from '@tailwindcss/vite'
 import Components from 'unplugin-vue-components/vite'
 import { PrimeVueResolver } from '@primevue/auto-import-resolver'
 import { contentPlugin } from './build/content-plugin.ts'
+import { cspPlugin } from './build/csp-plugin.ts'
 
 export default defineConfig({
   plugins: [
@@ -14,6 +15,7 @@ export default defineConfig({
     // Auto-imports PrimeVue components used in templates (tree-shaken).
     Components({ resolvers: [PrimeVueResolver()], dts: 'components.d.ts' }),
     tailwindcss(),
+    cspPlugin(),
   ],
   resolve: {
     alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) },

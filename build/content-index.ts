@@ -37,10 +37,49 @@ export function buildIndex(files: ContentFile[]): Record<string, unknown>[] {
   return files.map(({ file, source }) => {
     const { data } = parseFrontmatter(source)
     const id = checkId(file, data)
+    checkUrls(file, data)
     if (seen.has(id)) throw new ContentError(`${file}: duplicate id "${id}"`)
     seen.add(id)
     const entry: Record<string, unknown> = {}
     for (const key of INDEX_FIELDS) if (data[key] !== undefined) entry[key] = data[key]
     return entry
   })
+}
+
+/** Frontmatter keys that hold a link the app renders as `href`: `url`, `archived_url`, and so on. */
+const isUrlKey = (key: string) => key === 'url' || key.endsWith('_url')
+
+/**
+ * Rejects any link in the frontmatter that isn't an absolute http(s) URL. Vue doesn't sanitize
+ * `:href`, so a `javascript:` or `data:` URL in a contributed entry would run script when a
+ * reader clicks the source link. Runs in every build, whatever other content checks are skipped.
+ */
+export function checkUrls(file: string, data: unknown, path = ''): void {
+  if (Array.isArray(data)) {
+    data.forEach((item, i) => checkUrls(file, item, `${path}[${i}]`))
+    return
+  }
+  if (data === null || typeof data !== 'object') return
+  for (const [key, value] of Object.entries(data)) {
+    const where = path ? `${path}.${key}` : key
+    if (isUrlKey(key) && value !== undefined && value !== null && !isHttpUrl(value)) {
+      throw new ContentError(`${file}: ${where} must be an http(s) URL, got ${JSON.stringify(value)}`)
+    }
+    checkUrls(file, value, where)
+  }
+}
+
+/**
+ * The link is rendered as written, so it must be absolute exactly as written. The URL parser alone
+ * isn't enough: it reads `https:example.org` as `https://example.org`, while a browser resolves that
+ * same `href` against the page, to a path on the atlas itself.
+ */
+function isHttpUrl(value: unknown): boolean {
+  if (typeof value !== 'string' || !/^https?:\/\/[^/\\]/i.test(value)) return false
+  try {
+    const { protocol, hostname } = new URL(value)
+    return (protocol === 'https:' || protocol === 'http:') && hostname !== ''
+  } catch {
+    return false
+  }
 }
