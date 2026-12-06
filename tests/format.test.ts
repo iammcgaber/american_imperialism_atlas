@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { countryName, formatPartialDate, formatRange, formatType, isCountryCode } from '@/data/countries'
+import { COUNTRY_CODES, countryName, formatPartialDate, formatRange, formatType, isCountryCode } from '@/data/countries'
 import { bucketFor } from '@/data/geo'
 
 describe('formatting', () => {
@@ -8,10 +8,20 @@ describe('formatting', () => {
     expect(countryName('gt')).toBe('Guatemala')
   })
 
-  it('validates alpha-2 codes', () => {
+  it('accepts only supported, upper-case alpha-2 codes', () => {
     expect(isCountryCode('IR')).toBe(true)
+    expect(isCountryCode('GD')).toBe(true)
+    expect(isCountryCode('XK')).toBe(true)
+    expect(isCountryCode('ir')).toBe(false)
+    expect(isCountryCode('QQ')).toBe(false)
+    expect(isCountryCode('SU')).toBe(false)
     expect(isCountryCode('IRN')).toBe(false)
-    expect(isCountryCode('1')).toBe(false)
+  })
+
+  it('lists 249 ISO codes plus Kosovo, each with an English name', () => {
+    expect(COUNTRY_CODES).toHaveLength(250)
+    expect(new Set(COUNTRY_CODES).size).toBe(250)
+    for (const code of COUNTRY_CODES) expect(countryName(code), code).not.toBe(code)
   })
 
   it('formats partial dates at their precision', () => {

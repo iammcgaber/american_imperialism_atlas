@@ -5,17 +5,19 @@
  *   build time, so the browser never ships a YAML parser. The app lazy-loads these per country.
  * - `virtual:atlas-index` is a small build-time index (id, title, countries, dates, types) of
  *   every intervention, so the map can shade countries without loading every file.
+ * - Every file's `id` must equal its file name; a missing, mismatched or duplicate id fails the
+ *   build (and shows the error overlay in dev).
  *
- * Validation of the frontmatter (schema, citations) lives with the content tooling, not here.
+ * Validation of the rest of the frontmatter (schema, citations) lives with the content tooling.
  */
 import { readdirSync, readFileSync } from 'node:fs'
-import { join, resolve } from 'node:path'
+import { basename, join, resolve } from 'node:path'
 import type { Plugin } from 'vite'
 import { parseFrontmatter } from './frontmatter.ts'
+import { buildIndex, checkId } from './content-index.ts'
 
 const VIRTUAL_ID = 'virtual:atlas-index'
 const RESOLVED_ID = '\0' + VIRTUAL_ID
-const INDEX_FIELDS = ['id', 'title', 'countries', 'start', 'end', 'types'] as const
 
 export function contentPlugin(contentDir = resolve(import.meta.dirname, '../content')): Plugin {
   const interventionsDir = join(contentDir, 'interventions')
@@ -29,21 +31,21 @@ export function contentPlugin(contentDir = resolve(import.meta.dirname, '../cont
     },
     load(id) {
       if (id !== RESOLVED_ID) return
-      const files = readdirSync(interventionsDir).filter((f) => f.endsWith('.md'))
-      const index = files.map((file) => {
-        const path = join(interventionsDir, file)
-        this.addWatchFile(path)
-        const { data } = parseFrontmatter(readFileSync(path, 'utf8'))
-        const entry: Record<string, unknown> = { id: data.id ?? file.replace(/\.md$/, '') }
-        for (const key of INDEX_FIELDS) if (key !== 'id' && data[key] !== undefined) entry[key] = data[key]
-        return entry
-      })
-      return `export default ${JSON.stringify(index)}`
+      const files = readdirSync(interventionsDir)
+        .filter((f) => f.endsWith('.md'))
+        .sort()
+        .map((file) => {
+          const path = join(interventionsDir, file)
+          this.addWatchFile(path)
+          return { file, source: readFileSync(path, 'utf8') }
+        })
+      return `export default ${JSON.stringify(buildIndex(files))}`
     },
     transform(code, id) {
       const path = id.split('?')[0]!
       if (!isContent(path)) return
       const { data, body } = parseFrontmatter(code)
+      if (path.startsWith(interventionsDir)) checkId(basename(path), data)
       return { code: `export default ${JSON.stringify({ ...data, body })}`, map: null }
     },
     configureServer(server) {

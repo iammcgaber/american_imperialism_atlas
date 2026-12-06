@@ -26,11 +26,11 @@ if (!input110 || !input50) {
 const outFile = (name) => fileURLToPath(new URL(`../public/geo/${name}`, import.meta.url))
 const read = (path) => JSON.parse(readFileSync(path, 'utf8'))
 
-// Natural Earth uses "-99" where ISO has no code. Fall back to the "EH" fields
-// (France, Norway, Kosovo), then keep the feature without a code.
-const code = (...values) => values.find((v) => v && v !== '-99') ?? null
-const iso2Of = (p) => code(p.ISO_A2, p.ISO_A2_EH)
-const iso3Of = (p) => code(p.ISO_A3, p.ISO_A3_EH, p.ADM0_A3)
+// Prefer Natural Earth's "EH" code fields: the plain ISO fields use "-99" for France, Norway and
+// Kosovo and "CN-TW" for Taiwan. Features with no valid code (Somaliland, N. Cyprus) keep null.
+const code = (pattern, ...values) => values.find((v) => typeof v === 'string' && pattern.test(v)) ?? null
+const iso2Of = (p) => code(/^[A-Z]{2}$/, p.ISO_A2_EH, p.ISO_A2)
+const iso3Of = (p) => code(/^[A-Z]{3}$/, p.ISO_A3_EH, p.ISO_A3, p.ADM0_A3)
 const round = (n) => Math.round(n * 1000) / 1000
 const roundCoords = (c) => (typeof c[0] === 'number' ? c.map(round) : c.map(roundCoords))
 
@@ -79,7 +79,7 @@ const small = []
 for (const f of read(input50).features) {
   const p = f.properties
   const iso2 = iso2Of(p)
-  if (!iso2 || !/^[A-Z]{2}$/.test(iso2)) continue
+  if (!iso2) continue
   const drawnArea = shapeArea.get(iso2)
   const missing = drawnArea === undefined
   if (!missing && drawnArea >= SMALL_AREA_KM2) continue
