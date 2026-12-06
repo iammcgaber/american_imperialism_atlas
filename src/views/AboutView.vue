@@ -19,6 +19,14 @@
         which is in the public domain. Borders shown are for reference and do not imply any position on
         disputed territory.
       </p>
+      <h2 class="mt-8 text-xl font-semibold">Reusing this content</h2>
+      <p class="mt-2">
+        The text of the entries is licensed under
+        <a href="https://creativecommons.org/licenses/by-sa/4.0/" class="text-primary hover:underline" target="_blank" rel="noopener noreferrer">Creative Commons Attribution-ShareAlike 4.0</a>.
+        You may share and adapt it if you credit "Atlas of American Imperialism contributors" and share
+        your version under the same license. The sources cited belong to their authors and publishers;
+        follow the links to read them.
+      </p>
       <RouterLink :to="{ name: 'home' }" class="mt-8 inline-block text-primary hover:underline">
         ← Back to the map
       </RouterLink>

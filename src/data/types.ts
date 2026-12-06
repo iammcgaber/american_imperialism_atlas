@@ -1,45 +1,20 @@
 /**
- * Placeholder content types for the app shell.
- * The content schema (Zod) from the content standards work replaces these; keep the loader
- * in ./content.ts as the only place that touches raw content.
+ * App-facing content types, inferred from the Zod schema in src/content/schema.ts.
+ * Only types are imported here, so Zod never reaches the client bundle.
+ * The loader in ./content.ts is the only place that touches raw content.
  */
+import type { Intervention, Resource, Source, Video } from '@/content/schema'
+
+export type { Resource, Source, Video }
 
 /** "YYYY", "YYYY-MM" or "YYYY-MM-DD". */
 export type PartialDate = string
 
-export interface InterventionIndexEntry {
-  id: string
-  title: string
-  /** ISO 3166-1 alpha-2 codes. An intervention can span several countries. */
-  countries: string[]
+/** The fields the build-time index (`virtual:atlas-index`) carries for every entry. */
+export type InterventionIndexEntry = Pick<Intervention, 'id' | 'title' | 'countries' | 'types'> & {
   start: PartialDate
   end?: PartialDate
-  types: string[]
 }
 
-export interface Source {
-  id: string
-  type?: string
-  title: string
-  authors?: string[]
-  publisher?: string
-  year?: number | string
-  url?: string
-  accessed?: string
-  archived_url?: string
-}
-
-export interface LinkedResource {
-  title: string
-  url: string
-}
-
-export interface InterventionDocument extends InterventionIndexEntry {
-  summary: string
-  sources: Source[]
-  videos?: LinkedResource[]
-  resources?: LinkedResource[]
-  status?: string
-  /** Markdown body, citations not yet resolved. */
-  body: string
-}
+/** A full entry: frontmatter plus the Markdown body (citations not yet resolved). */
+export type InterventionDocument = Intervention

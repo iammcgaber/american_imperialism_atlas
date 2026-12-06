@@ -31,7 +31,7 @@
           </a>
           <span v-else>{{ source.title }}</span>
           <span v-if="source.publisher" class="text-muted-color">. {{ source.publisher }}</span>
-          <span v-if="source.year" class="text-muted-color">, {{ source.year }}</span>
+          <span v-if="source.date" class="text-muted-color">, {{ source.date.slice(0, 4) }}</span>
         </li>
       </ol>
     </section>

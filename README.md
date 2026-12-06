@@ -43,6 +43,7 @@ Without a license key the app still runs, but PrimeVue may show a license notice
 | `pnpm typecheck` | Type-checks the app and build tooling with `vue-tsc`. |
 | `pnpm build` | Type-checks, then builds the static site into `dist/`. |
 | `pnpm preview` | Serves `dist/` locally to check the production build. |
+| `pnpm content:check` | Validates every entry in `content/` against the schema and citation rules. |
 | `pnpm geo:build <file>` | Regenerates the map boundaries (see `scripts/build-geo.mjs`). |
 
 Recommended editor setup: VS Code with the Vue (Official) extension (`.vscode/extensions.json`).
@@ -70,8 +71,17 @@ src/components/CountryDrawer.vue  Drawer with a Timeline of the country's interv
 - **Map.** No tile server: countries are drawn from GeoJSON on a plain background, so the map needs no
   API key and has no third-party tile terms. The 1:110m boundaries leave out some small states.
 
-The content format, citation style and validation are defined in the content docs (coming in a
-follow-up PR); the placeholder entries in `content/interventions/` are only there to exercise the UI.
+## Content
+
+Each intervention is one Markdown file in `content/interventions/`, with YAML frontmatter and a body
+that cites its sources Pandoc-style (`[@source-id]`). The rules are enforced by a Zod schema
+([`src/content/schema.ts`](src/content/schema.ts)) and `pnpm content:check`, which also runs as part of
+the test suite: an entry fails if a paragraph has no citation, a citation points nowhere, it has fewer
+than two sources or no primary source, or it embeds images or long quotations.
+
+- [CONTRIBUTING.md](CONTRIBUTING.md): how to add an entry, with a field reference.
+- [docs/citation-style.md](docs/citation-style.md): how sources are recorded and cited.
+- [docs/entry-template.md](docs/entry-template.md): a starting point for a new entry.
 
 ## Deploying (DigitalOcean App Platform)
 
@@ -86,9 +96,11 @@ picking this repository). After that, every push to `main` deploys.
 
 ## Licensing and third-party material
 
-Nothing owned by someone else goes into this repository unless its license allows it, and every such
-item is recorded in [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md). Link to or embed outside
-material (articles, videos, archives) rather than copying it.
+The code is [MIT](LICENSE). The written content in `content/` is
+[CC BY-SA 4.0](content/LICENSE). [LICENSING.md](LICENSING.md) explains the split and the rules for
+third-party material: nothing owned by someone else goes into this repository unless its license
+allows it, every such item is recorded in [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md), and
+outside material (articles, videos, archives) is linked or embedded rather than copied.
 
 PrimeVue 5 is commercially licensed (with a free Community License). The key is read from
 `VITE_PRIMEUI_LICENSE` at build time and must never be committed. Because the app runs in the
