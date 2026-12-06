@@ -19,12 +19,21 @@
       class="w-56 md:w-72"
       @update:model-value="(code: string | null) => code && emit('select', code)"
     />
+    <Button
+      label="Random"
+      icon="pi pi-sparkles"
+      title="Open a random documented country"
+      severity="secondary"
+      outlined
+      size="small"
+      @click="emit('select', pickRandomCountry(counts, modelValue))"
+    />
   </div>
 </template>
 
 <script setup lang="ts">
 import { computed, useId } from 'vue'
-import { COUNTRY_CODES, countryName } from '@/data/countries'
+import { COUNTRY_CODES, countryName, pickRandomCountry } from '@/data/countries'
 
 const props = defineProps<{
   counts: Map<string, number>

@@ -44,7 +44,7 @@ Without a license key the app still runs, but PrimeVue may show a license notice
 | `pnpm build` | Type-checks, then builds the static site into `dist/`. |
 | `pnpm preview` | Serves `dist/` locally to check the production build. |
 | `pnpm content:check` | Validates every entry in `content/` against the schema and citation rules. |
-| `pnpm geo:build <file>` | Regenerates the map boundaries (see `scripts/build-geo.mjs`). |
+| `pnpm geo:build <110m> <50m>` | Regenerates the map boundaries and small-country points (see `scripts/build-geo.mjs`). |
 
 Recommended editor setup: VS Code with the Vue (Official) extension (`.vscode/extensions.json`).
 
@@ -81,7 +81,11 @@ src/views/QuizView.vue       /quiz: multiple choice questions, nothing stored be
   every supported country with its entry count. It works with the keyboard and screen readers, and
   reaches countries too small for the map.
 - **Map.** No tile server: countries are drawn from GeoJSON on a plain background, so the map needs no
-  API key and has no third-party tile terms. The 1:110m boundaries leave out some small states.
+  API key and has no third-party tile terms. The 1:110m boundaries leave out some small states (Grenada,
+  Singapore, Malta, most of the Caribbean and Pacific) and draw others too small to click, so those get a
+  marker at Natural Earth's label point instead (`public/geo/small-countries.json`). Markers that crowd
+  together merge into a numbered cluster ([Leaflet.markercluster](https://github.com/Leaflet/Leaflet.markercluster));
+  clicking a cluster zooms in, and clicking a marker opens the country like clicking its shape.
 
 ## Content
 

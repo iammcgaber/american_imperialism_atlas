@@ -2,13 +2,14 @@ import { describe, expect, it } from 'vitest'
 import { mount } from '@vue/test-utils'
 import PrimeVue from 'primevue/config'
 import Select from 'primevue/select'
+import Button from 'primevue/button'
 import CountrySelect from '@/components/CountrySelect.vue'
 
-function mountSelect(counts = new Map([['IR', 2]])) {
+function mountSelect(counts = new Map([['IR', 2]]), modelValue: string | null = null) {
   return mount(CountrySelect, {
-    props: { counts },
+    props: { counts, modelValue },
     attachTo: document.body,
-    global: { plugins: [PrimeVue], components: { Select } },
+    global: { plugins: [PrimeVue], components: { Select, Button } },
   })
 }
 
@@ -36,6 +37,19 @@ describe('CountrySelect', () => {
     const wrapper = mountSelect()
     wrapper.getComponent(Select).vm.$emit('update:modelValue', 'SG')
     expect(wrapper.emitted('select')).toEqual([['SG']])
+    wrapper.unmount()
+  })
+
+  it('Random button opens a documented country other than the current one', async () => {
+    const wrapper = mountSelect(
+      new Map([
+        ['IR', 2],
+        ['GT', 1],
+      ]),
+      'IR',
+    )
+    await wrapper.get('button[title="Open a random documented country"]').trigger('click')
+    expect(wrapper.emitted('select')).toEqual([['GT']])
     wrapper.unmount()
   })
 })
