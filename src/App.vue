@@ -29,10 +29,11 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref, watchEffect } from 'vue'
+import { computed } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import CountrySelect from '@/components/CountrySelect.vue'
 import { useAtlasStore } from '@/stores/atlas'
+import { useTheme } from '@/composables/useTheme'
 
 const store = useAtlasStore()
 const route = useRoute()
@@ -43,13 +44,5 @@ function openCountry(code: string) {
   router.push({ name: 'country', params: { code } })
 }
 
-const dark = ref(
-  localStorage.getItem('atlas-theme') === 'dark' ||
-    (!localStorage.getItem('atlas-theme') && window.matchMedia?.('(prefers-color-scheme: dark)').matches),
-)
-
-watchEffect(() => {
-  document.documentElement.classList.toggle('app-dark', dark.value)
-  localStorage.setItem('atlas-theme', dark.value ? 'dark' : 'light')
-})
+const { dark } = useTheme()
 </script>
