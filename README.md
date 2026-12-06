@@ -40,6 +40,7 @@ Without a license key the app still runs, but PrimeVue may show a license notice
 | --- | --- |
 | `pnpm dev` | Dev server with hot reload. Editing a file in `content/` reloads the page with the new data. |
 | `pnpm test` | Vitest in watch mode. `pnpm test:run` runs once. |
+| `pnpm test:e2e` | Browser tests against the production build: axe accessibility scans (WCAG 2.2 AA, light and dark, desktop and phone) and smoke tests of the main pages. Run `pnpm exec playwright install chromium` once first. |
 | `pnpm typecheck` | Type-checks the app and build tooling with `vue-tsc`. |
 | `pnpm build` | Type-checks, then builds the static site into `dist/`. |
 | `pnpm preview` | Serves `dist/` locally to check the production build. |
@@ -108,10 +109,20 @@ The site deploys as a free **static site**. The spec is in [`.do/app.yaml`](.do/
 
 - Build command `pnpm run build`, output directory `dist`.
 - `catchall_document: index.html`, so deep links like `/country/IR` work.
-- `VITE_PRIMEUI_LICENSE` as a build-time secret. Set its value in the control panel.
+- `VITE_PRIMEUI_LICENSE` as a build-time secret, filled in from GitHub at deploy time.
 
-Create the app once with `doctl apps create --spec .do/app.yaml` (or through the control panel by
-picking this repository). After that, every push to `main` deploys.
+Deploys go through GitHub Actions, not App Platform's deploy-on-push:
+
+- [`ci.yml`](.github/workflows/ci.yml) runs on every pull request: type check, unit tests, the
+  content and citation check, the build, and browser tests (axe and smoke).
+- [`deploy.yml`](.github/workflows/deploy.yml) runs on every push to `main`. It runs the same CI
+  and deploys with [`digitalocean/app_action`](https://github.com/digitalocean/app_action) only if
+  CI passes. You can also start it by hand from the Actions tab.
+
+One-time setup: connect your GitHub account to DigitalOcean (so App Platform can read the repo),
+then create an environment named `production` in the repository settings with the secrets
+`DIGITALOCEAN_ACCESS_TOKEN` (App Platform read/write) and `VITE_PRIMEUI_LICENSE`. The first deploy
+creates the app from the spec.
 
 ## Licensing and third-party material
 
