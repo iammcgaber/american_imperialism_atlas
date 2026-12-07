@@ -109,20 +109,19 @@ The site deploys as a free **static site**. The spec is in [`.do/app.yaml`](.do/
 
 - Build command `pnpm run build`, output directory `dist`.
 - `catchall_document: index.html`, so deep links like `/country/IR` work.
-- `VITE_PRIMEUI_LICENSE` as a build-time secret, filled in from GitHub at deploy time.
+- `VITE_PRIMEUI_LICENSE` as an encrypted build-time environment variable.
 
-Deploys go through GitHub Actions, not App Platform's deploy-on-push:
+App Platform deploys `main` itself on every push (`deploy_on_push`). Nothing applies the spec
+automatically, so it records the settings made in the App Platform UI; keep the two in step, or
+recreate the app with `doctl apps create --spec .do/app.yaml`.
 
-- [`ci.yml`](.github/workflows/ci.yml) runs on every pull request: type check, unit tests, the
-  content and citation check, the build, and browser tests (axe and smoke).
-- [`deploy.yml`](.github/workflows/deploy.yml) runs on every push to `main`. It runs the same CI
-  and deploys with [`digitalocean/app_action`](https://github.com/digitalocean/app_action) only if
-  CI passes. You can also start it by hand from the Actions tab.
+[`ci.yml`](.github/workflows/ci.yml) runs on every pull request and every push to `main`: type
+check, unit tests, the content and citation check, the build, and browser tests (axe and smoke).
+CI does not gate deploys, so merge only pull requests whose checks pass.
 
-One-time setup: connect your GitHub account to DigitalOcean (so App Platform can read the repo),
-then create an environment named `production` in the repository settings with the secrets
-`DIGITALOCEAN_ACCESS_TOKEN` (App Platform read/write) and `VITE_PRIMEUI_LICENSE`. The first deploy
-creates the app from the spec.
+One-time setup: connect your GitHub account to DigitalOcean so App Platform can read the repo, create
+the static site from this repo's `main` branch with autodeploy on, and set the build command, output
+directory, catch-all document and `VITE_PRIMEUI_LICENSE` (build time, encrypted) as in the spec.
 
 ## Licensing and third-party material
 

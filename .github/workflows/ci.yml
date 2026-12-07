@@ -1,10 +1,12 @@
-# Checks every pull request, and runs before each deploy (deploy.yml calls it).
+# Checks every pull request and every push to main. App Platform deploys main on push by itself,
+# so this run is a report, not a gate.
 # Uses `pull_request`, never `pull_request_target`, so code from a fork runs without secrets.
 name: CI
 
 on:
   pull_request:
-  workflow_call:
+  push:
+    branches: [main]
 
 permissions:
   contents: read
