@@ -24,6 +24,13 @@ test('searching for a country opens its timeline', async ({ page }) => {
   await expect(page.locator('article').first()).toBeVisible()
 })
 
+test('the About link in an empty country panel opens the About page', async ({ page }) => {
+  await gotoAndWait(page, '/country/AS', 'role=heading[name="American Samoa"]')
+  await page.getByRole('link', { name: 'About page' }).click()
+  await expect(page).toHaveURL(/\/about$/)
+  await expect(page.getByRole('heading', { name: 'About this atlas' })).toBeVisible()
+})
+
 test('an event link opens that event in its country', async ({ page }) => {
   await gotoAndWait(page, '/country/GT/guatemala-1954-coup', 'role=heading[name="Guatemala"]')
   await expect(page.locator('#event-guatemala-1954-coup')).toBeVisible()
