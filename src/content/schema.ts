@@ -41,11 +41,13 @@ export const INTERVENTION_TYPES = [
   'bombing',
   'coup',
   'covert-operation',
+  'diplomatic-support',
   'economic-pressure',
   'election-interference',
   'invasion',
   'military-aid',
   'occupation',
+  'raid',
   'sanctions',
   'war',
 ] as const

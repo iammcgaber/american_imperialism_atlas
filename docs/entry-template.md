@@ -6,8 +6,8 @@ title: Short name of the event
 countries: [XX] # ISO 3166-1 alpha-2 codes
 start: 'YYYY-MM-DD' # or YYYY or YYYY-MM
 end: 'YYYY-MM-DD' # optional
-types: [coup] # annexation, assassination-plot, bombing, coup, covert-operation, economic-pressure,
-  # election-interference, invasion, military-aid, occupation, sanctions, war
+types: [coup] # annexation, assassination-plot, bombing, coup, covert-operation, diplomatic-support,
+  # economic-pressure, election-interference, invasion, military-aid, occupation, raid, sanctions, war
 summary: >-
   One or two plain sentences for the map and list views. No citations here.
 sources:
