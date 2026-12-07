@@ -7,7 +7,8 @@ types: [diplomatic-support]
 summary: >-
   Washington kept close, friendly relations with General Alfredo Stroessner, who took power in
   Paraguay in 1954, prizing his anticommunism while its own officials privately called him a
-  dictator. Only in the 1980s did it begin to protest his repression.
+  dictator. By 1977 it was tying some aid to human rights there, and by the 1980s it openly criticized
+  his repression.
 sources:
   - id: frus-1952-54-v04
     type: government-document
@@ -49,6 +50,16 @@ sources:
     date: 1968-03-20
     url: https://www.presidency.ucsb.edu/documents/remarks-welcome-the-white-house-president-stroessner-paraguay
     accessed: 2026-12-07
+  - id: frus-1977-80-v24
+    type: government-document
+    kind: primary
+    title: Foreign Relations of the United States, 1977–1980, Volume XXIV, South America; Latin America Region
+    editors: ['Berndt, Sara E.']
+    container: Foreign Relations of the United States
+    publisher: U.S. Government Publishing Office
+    date: '2018'
+    url: https://history.state.gov/historicaldocuments/frus1977-80v24
+    accessed: 2026-12-07
   - id: frus-1981-88-v16
     type: government-document
     kind: primary
@@ -73,4 +84,6 @@ U.S. officials were candid in private about the kind of government they were dea
 
 In March 1968 President Lyndon B. Johnson received Stroessner at the White House with full military honors and a state dinner [@johnson-1968-03-20-welcome]. Johnson's national security adviser, Walt Rostow, called criticism of Stroessner's image as an old-style dictator "unfair," and advised Johnson to answer his requests for aid and military equipment by saying they would be studied [@frus-1964-68-v31, doc. 469].
 
-By the mid-1980s U.S. policy had shifted. A January 1987 State Department memorandum described the government's "selective repression," including jailed opposition leaders and beaten labor organizers. It said the regime expected its anticommunism to guarantee visible U.S. support and resented the ambassador's contacts with the democratic opposition and a U.S. statement calling for freedom of assembly and expression [@frus-1981-88-v16, doc. 407].
+Under President Jimmy Carter, the United States weighed human rights in its aid to Paraguay. In October 1977 the State Department told Paraguay's ambassador that, because of its assessment of the human rights situation, an inter-agency group would not give blanket approval to future loans and would instead consider each one in light of conditions at the time. Acting Secretary of State Warren Christopher told Paraguay's foreign minister that Congress had set a strong policy on the issue and that Carter was "personally committed to it" [@frus-1977-80-v24, doc. 291].
+
+By the mid-1980s U.S. criticism had become more open. A January 1987 State Department memorandum described the government's "selective repression," including jailed opposition leaders and beaten labor organizers. It said the regime expected its anticommunism to guarantee visible U.S. support and resented the ambassador's contacts with the democratic opposition and a U.S. statement calling for freedom of assembly and expression [@frus-1981-88-v16, doc. 407].
