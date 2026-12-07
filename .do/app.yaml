@@ -2,7 +2,7 @@
 # Deployed by .github/workflows/deploy.yml after CI passes on main; App Platform's own
 # deploy-on-push is off so an untested commit never goes live. The workflow creates the app from
 # this spec on its first run and fills in the license key from the GitHub secret.
-name: american-imperialism-atlas
+name: atlas-of-american-imperialism
 static_sites:
   - name: web
     github:
