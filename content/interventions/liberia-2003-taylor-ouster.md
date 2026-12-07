@@ -6,7 +6,7 @@ start: 2003-06-08
 end: 2003-08-13
 types: [military-aid]
 summary: >-
-  As fighting in Liberia reached Monrovia in 2003, the United States sent troops to guard its embassy in Monrovia,
+  As fighting in Liberia reached Monrovia in 2003, the United States sent troops to guard its embassy there,
   insisted that President Charles Taylor must leave, and moved about 4,350 military personnel
   offshore, entering Liberian waters as Taylor resigned.
 sources:
