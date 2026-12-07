@@ -15,6 +15,9 @@
         @select="openCountry"
       />
       <nav class="ml-auto hidden items-center gap-1 md:flex" aria-label="Site">
+        <RouterLink v-slot="{ navigate }" :to="{ name: 'quiz' }" custom>
+          <Button label="Quiz" text size="small" @click="navigate" />
+        </RouterLink>
         <RouterLink v-slot="{ navigate }" :to="{ name: 'about' }" custom>
           <Button label="About" text size="small" @click="navigate" />
         </RouterLink>
@@ -81,6 +84,7 @@ const menuId = `site-menu-${useId()}`
 /** Tells screen readers whether the phone menu is open. */
 const menuOpen = ref(false)
 const menuItems = computed<MenuItem[]>(() => [
+  { label: 'Quiz', icon: 'pi pi-question-circle', command: () => router.push({ name: 'quiz' }) },
   { label: 'About', icon: 'pi pi-info-circle', command: () => router.push({ name: 'about' }) },
   {
     label: dark.value ? 'Light mode' : 'Dark mode',

@@ -28,15 +28,23 @@ describe('App header', () => {
     wrapper.unmount()
   })
 
-  it('has a phone menu with About and the theme switch', async () => {
+  it('has a phone menu with Quiz, About and the theme switch', async () => {
     const { wrapper } = await mountApp()
     const toggle = wrapper.get('button[aria-label="Menu"]')
     expect(toggle.attributes('aria-haspopup')).toBe('true')
     const items = wrapper.getComponent(Menu).props('model') as { label: string; command: () => void }[]
-    expect(items.map((i) => i.label)).toEqual(['About', 'Dark mode'])
-    items[1]!.command()
+    expect(items.map((i) => i.label)).toEqual(['Quiz', 'About', 'Dark mode'])
+    items[2]!.command()
     await wrapper.vm.$nextTick()
-    expect((wrapper.getComponent(Menu).props('model') as { label: string }[])[1]!.label).toBe('Light mode')
+    expect((wrapper.getComponent(Menu).props('model') as { label: string }[])[2]!.label).toBe('Light mode')
+    wrapper.unmount()
+  })
+
+  it('opens the quiz from the phone menu', async () => {
+    const { wrapper, router } = await mountApp()
+    const items = wrapper.getComponent(Menu).props('model') as { label: string; command: () => unknown }[]
+    await items.find((i) => i.label === 'Quiz')!.command()
+    expect(router.currentRoute.value.name).toBe('quiz')
     wrapper.unmount()
   })
 })

@@ -17,6 +17,7 @@ export const routes: RouteRecordRaw[] = [
   { path: '/', name: 'home', component: AtlasView },
   { path: '/country/:code', name: 'country', component: AtlasView },
   { path: '/country/:code/:event', name: 'event', component: AtlasView },
+  { path: '/quiz', name: 'quiz', component: () => import('@/views/QuizView.vue'), meta: { title: 'Quiz' } },
   { path: '/about', name: 'about', component: () => import('@/views/AboutView.vue'), meta: { title: 'About' } },
   {
     path: '/:pathMatch(.*)*',

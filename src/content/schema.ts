@@ -149,6 +149,24 @@ export function dateBound(date: string, bound: 'earliest' | 'latest'): string {
   return bound === 'earliest' ? `${year}-01-01` : `${year}-12-31`
 }
 
+/** Rules for any list of sources: unique ids and at least one primary source. */
+function checkSourceList(sources: Source[], ctx: z.RefinementCtx): void {
+  const seen = new Set<string>()
+  sources.forEach((source, index) => {
+    if (seen.has(source.id)) {
+      ctx.addIssue({ code: 'custom', path: ['sources', index, 'id'], message: `Duplicate source id "${source.id}"` })
+    }
+    seen.add(source.id)
+  })
+  if (!sources.some((source) => source.kind === 'primary')) {
+    ctx.addIssue({
+      code: 'custom',
+      path: ['sources'],
+      message: 'Include at least one primary source (a government record, archive or first-hand document)',
+    })
+  }
+}
+
 export const interventionFrontmatterSchema = z
   .object({
     /** Must equal the file name without `.md`. Used in URLs: /country/IR/iran-1953-coup. */
@@ -172,25 +190,53 @@ export const interventionFrontmatterSchema = z
     if (entry.end && dateBound(entry.end, 'latest') < dateBound(entry.start, 'earliest')) {
       ctx.addIssue({ code: 'custom', path: ['end'], message: 'end is before start' })
     }
-    const seen = new Set<string>()
-    entry.sources.forEach((source, index) => {
-      if (seen.has(source.id)) {
-        ctx.addIssue({ code: 'custom', path: ['sources', index, 'id'], message: `Duplicate source id "${source.id}"` })
-      }
-      seen.add(source.id)
-    })
-    if (!entry.sources.some((source) => source.kind === 'primary')) {
-      ctx.addIssue({
-        code: 'custom',
-        path: ['sources'],
-        message: 'Include at least one primary source (a government record, archive or first-hand document)',
-      })
-    }
+    checkSourceList(entry.sources, ctx)
   })
 
 export type InterventionFrontmatter = z.infer<typeof interventionFrontmatterSchema>
 
 /** A parsed entry: validated frontmatter plus the Markdown body. */
 export interface Intervention extends InterventionFrontmatter {
+  body: string
+}
+
+/**
+ * A multiple choice quiz question, one Markdown file per question in
+ * `content/quiz/<id>.md`. The frontmatter holds the question and choices; the
+ * body is the explanation shown after the reader answers, and cites `sources`
+ * under the same rules as an entry.
+ */
+export const quizQuestionFrontmatterSchema = z
+  .object({
+    id: slugSchema,
+    question: z.string().min(10).max(300),
+    /** Two to six plain-text choices. The app shuffles them each round, so none may depend on its position. */
+    choices: z.array(z.string().min(1).max(160)).min(2).max(6),
+    /** Zero-based index of the correct choice, in the order written here. */
+    answer: z.number().int().min(0),
+    /** Countries the answer is about, linked to the map after answering. */
+    countries: z.array(countryCodeSchema).default([]),
+    /** Ids of intervention entries to link after answering. */
+    related: z.array(slugSchema).default([]),
+    sources: z.array(sourceSchema).min(2, 'Every question needs at least two sources'),
+    status: z.enum(['draft', 'reviewed']),
+    last_reviewed: isoDateSchema,
+  })
+  .strict()
+  .superRefine((question, ctx) => {
+    if (question.answer >= question.choices.length) {
+      ctx.addIssue({ code: 'custom', path: ['answer'], message: `answer must be 0 to ${question.choices.length - 1}` })
+    }
+    const lower = question.choices.map((choice) => choice.trim().toLowerCase())
+    if (new Set(lower).size !== lower.length) {
+      ctx.addIssue({ code: 'custom', path: ['choices'], message: 'Choices must all be different' })
+    }
+    checkSourceList(question.sources, ctx)
+  })
+
+export type QuizQuestionFrontmatter = z.infer<typeof quizQuestionFrontmatterSchema>
+
+/** A parsed question: validated frontmatter plus the explanation in Markdown. */
+export interface QuizQuestion extends QuizQuestionFrontmatter {
   body: string
 }

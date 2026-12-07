@@ -18,9 +18,12 @@ footnote-style references and which Pandoc, Quarto and Zotero tools understand:
 | `[@church-1975-chile]`      | the whole source                          |
 | `[@kornbluh-2013, p. 79]`   | a page (`pp. 79–84`, `ch. 3`, `doc. 12`)  |
 | `[@frus-1952-54-iran; @abrahamian-2013]` | two sources for one claim    |
+| `[see @kornbluh-2013, ch. 2]` | a short prefix before the key |
 
 - Put the citation at the end of the sentence or paragraph it supports, before nothing else on the line.
 - **(checked)** Every paragraph and list item must contain at least one citation.
+- **(checked)** Only the forms in the table are supported. Anything else in square brackets that contains `@`, such as
+  `[@a and @b]`, is rejected, so a citation can't pass the check and then fail to show its source in the app.
 - **(checked)** Every cited `id` must exist in `sources`, and every source must be cited at least once.
 - Cite the most specific locator you can. For document collections such as *Foreign Relations of the United States*,
   give the document number (`doc. 12`) when the claim rests on one document.
