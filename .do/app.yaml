@@ -1,14 +1,14 @@
 # DigitalOcean App Platform spec for the atlas as a free static site.
-# Deployed by .github/workflows/deploy.yml after CI passes on main; App Platform's own
-# deploy-on-push is off so an untested commit never goes live. The workflow creates the app from
-# this spec on its first run and fills in the license key from the GitHub secret.
+# App Platform deploys main by itself on every push (deploy_on_push). Nothing applies this file
+# automatically: it records the app's settings, which are set in the App Platform UI, and can be
+# used with `doctl apps create --spec .do/app.yaml` to recreate the app.
 name: atlas-of-american-imperialism
 static_sites:
   - name: web
     github:
       repo: iammcgaber/american_imperialism_atlas
       branch: main
-      deploy_on_push: false
+      deploy_on_push: true
     # The Node.js buildpack sees pnpm-lock.yaml and uses the pnpm version pinned in
     # package.json "packageManager" (via Corepack), then runs this command.
     build_command: pnpm run build
@@ -19,5 +19,5 @@ static_sites:
       - key: VITE_PRIMEUI_LICENSE
         scope: BUILD_TIME
         type: SECRET
-        # Filled in at deploy time from the GitHub secret of the same name; never commit the key.
-        value: ${VITE_PRIMEUI_LICENSE}
+        # The value is set in the App Platform UI (Settings > App-Level or component environment
+        # variables, encrypted). Never commit the key.

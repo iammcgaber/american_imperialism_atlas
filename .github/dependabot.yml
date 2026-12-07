@@ -1,5 +1,5 @@
 # Security updates for npm packages are switched on in the repository settings.
-# This keeps the GitHub Actions used by CI and deploy up to date.
+# This keeps the GitHub Actions used by CI up to date.
 version: 2
 updates:
   - package-ecosystem: github-actions
