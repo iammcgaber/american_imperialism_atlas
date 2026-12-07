@@ -3,7 +3,6 @@ id: liberia-2003-taylor-ouster
 title: U.S. warships off Liberia as Washington demanded Charles Taylor's exit
 countries: [LR]
 start: 2003-06-08
-end: 2003-08-13
 types: [military-aid]
 summary: >-
   As fighting in Liberia reached Monrovia in 2003, the United States sent troops to guard its embassy there,

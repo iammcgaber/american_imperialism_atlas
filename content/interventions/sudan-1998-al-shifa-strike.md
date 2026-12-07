@@ -52,7 +52,7 @@ status: draft
 last_reviewed: 2026-12-07
 ---
 
-On 7 August 1998 bombs at the U.S. embassies in Nairobi, Kenya, and Dar es Salaam, Tanzania, killed more than 250 people. President Bill Clinton said U.S. intelligence had "high confidence" that Usama bin Ladin's organization was responsible [@clinton-1998-08-20; @clinton-1998-08-21].
+On 7 August 1998 bombs at the U.S. embassies in Nairobi, Kenya, and Dar es Salaam, Tanzania, killed hundreds of people; in his report to Congress two weeks later, President Bill Clinton put the toll at "over 250 persons." He said U.S. intelligence had "high confidence" that Usama bin Ladin's organization was responsible [@clinton-1998-08-21; @clinton-1998-08-20].
 
 On 20 August 1998 Clinton ordered U.S. forces to strike camps in Afghanistan and a factory in Sudan. He said the Sudanese factory was "associated with the bin Ladin network" and "involved in the production of materials for chemical weapons," and that Sudan had been warned for years to stop harboring terrorist groups. In his report to Congress he called the strikes an act of self-defense under Article 51 of the UN Charter [@clinton-1998-08-20; @clinton-1998-08-21].
 
