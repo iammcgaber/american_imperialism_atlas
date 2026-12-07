@@ -67,6 +67,12 @@ const emit = defineEmits<{ select: [code: string] }>()
 // Sequential palette, light to dark. Bucket 0 = nothing documented yet.
 const PALETTE = ['#e7e5e4', '#fde68a', '#f59e0b', '#c2410c', '#7f1d1d']
 
+// Country fills are the same in light and dark mode (only the sea changes), so one border colour
+// works for both. Stone 500 reads clearly against the pale "none yet" grey; the selected outline
+// stays near-black and thicker so it still stands out.
+const BORDER = { color: '#78716c', weight: 0.8 }
+const SELECTED_BORDER = { color: '#0f172a', weight: 2.5 }
+
 const legend = computed(() =>
   COUNT_BUCKETS.map((min, i) => {
     const next = COUNT_BUCKETS[i + 1]
@@ -107,8 +113,7 @@ function styleFor(feature?: CountryFeature): L.PathOptions {
   return {
     fillColor: PALETTE[bucketFor(countFor(feature))],
     fillOpacity: 1,
-    color: isSelected ? '#0f172a' : '#ffffff',
-    weight: isSelected ? 2.5 : 0.75,
+    ...(isSelected ? SELECTED_BORDER : BORDER),
   }
 }
 
