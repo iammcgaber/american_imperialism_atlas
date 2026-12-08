@@ -118,7 +118,7 @@ import BaseDetail from './BaseDetail.vue'
 import StrikeDetail from './StrikeDetail.vue'
 import { STRIKES_ATTRIBUTION, strikeClusterIconFor, strikeIconFor, strikeLabel } from './map/strikesLayer'
 import { useStrikes } from '@/composables/useStrikes'
-import type { Strike } from '@/data/strikes'
+import { countStrikes, type Strike } from '@/data/strikes'
 import { CATEGORY_LABELS } from '@/data/bases'
 import { countryName } from '@/data/countries'
 import { MAP_LAYERS } from '@/data/map-layers'
@@ -475,7 +475,7 @@ function closePoint() {
 
 /* ---------- U.S. drone and air strikes layer ---------- */
 
-const { data: strikeData, visible: visibleStrikes, ensure: ensureStrikes } = useStrikes()
+const { data: strikeData, visible: visibleStrikes, ensure: ensureStrikes, attempt: strikesAttempt } = useStrikes()
 
 let strikeGroup: MarkerClusterGroup | undefined
 const strikeMarkers = new Map<string, L.Marker>()
@@ -491,11 +491,15 @@ function clusterHasSelectedStrike(cluster: MarkerCluster) {
   return !!id && cluster.getAllChildMarkers().some((m) => strikeByMarker.get(m)?.id === id)
 }
 
+function clusterStrikeCount(cluster: MarkerCluster) {
+  return countStrikes(cluster.getAllChildMarkers().flatMap((m) => strikeByMarker.get(m) ?? []))
+}
+
 function buildStrikes(strikes: Strike[]) {
   if (!map || strikeGroup) return
   strikeGroup = new MarkerClusterGroup({
-    iconCreateFunction: (cluster) => strikeClusterIconFor(cluster, clusterHasSelectedStrike(cluster)),
-    clusterLabel: (cluster) => `${cluster.getChildCount()} reported U.S. strikes. Zoom in to see them.`,
+    iconCreateFunction: (cluster) => strikeClusterIconFor(clusterStrikeCount(cluster), clusterHasSelectedStrike(cluster)),
+    clusterLabel: (cluster) => `${clusterStrikeCount(cluster)} reported U.S. strikes. Zoom in to see them.`,
     maxClusterRadius: 40,
     showCoverageOnHover: false,
     // Many strikes share a village's coordinates; they fan out at the closest zoom.
@@ -517,8 +521,10 @@ function buildStrikes(strikes: Strike[]) {
     strikeMarkers.set(strike.id, marker)
     strikeByMarker.set(marker, strike)
   }
+  // markercluster already opens a cluster on Enter; handling Enter here too would fan a cluster
+  // out and straight back in at the closest zoom (78 Sirte strikes share one point). Add Space.
   strikeGroup.on('clusterkeypress', (event) => {
-    if (isActivationKey(event)) openCluster((event as ClusterEvent).layer)
+    if ((event as L.LeafletKeyboardEvent).originalEvent?.key === ' ') openCluster((event as ClusterEvent).layer)
   })
 }
 
@@ -554,7 +560,7 @@ async function syncStrikesLayer() {
   }
 }
 
-watch([mapReady, () => isOn('strikes')], syncStrikesLayer)
+watch([mapReady, () => isOn('strikes'), strikesAttempt], syncStrikesLayer)
 watch(visibleStrikes, () => {
   if (strikeGroup && map?.hasLayer(strikeGroup)) showVisibleStrikes()
 })

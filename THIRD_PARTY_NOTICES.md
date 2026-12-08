@@ -62,11 +62,12 @@ added are in [LICENSING.md](LICENSING.md).
 - **License:** [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), per New America's
   [Creative Commons policy](https://www.newamerica.org/creative-commons/). Credit: "Data: New America". The map
   attribution and each strike's detail panel credit New America and link to the country page.
-- **Changes:** `scripts/build-strikes.mjs` keeps only US drone, air and helicopter strikes that have a date and
-  coordinates (it drops ground raids, rows New America marks for removal, and strikes by other forces in Libya),
-  keeps the place, date, coordinates, strike count, president, low/high total and civilian deaths, target group and
-  the names of the outlets cited, rounds coordinates to four decimals and assigns ids. New America's prose
-  descriptions are not included.
+- **Changes:** `scripts/build-strikes.mjs` keeps only US drone and air strikes that have a date and coordinates (it
+  drops ground raids, rows New America marks for removal, and strikes by other forces in Libya), keeps the place,
+  date, coordinates, strike count, president (as a full name), low/high deaths split into militants, civilians and
+  unknown status, target group and the names of the outlets cited (links reduced to their site's name), rounds
+  coordinates to four decimals and assigns ids derived from each record. New America's prose descriptions are not
+  included.
 - **Not bundled:** the Bureau of Investigative Journalism's drone strike data (and the 2018 "Drone Wars" student
   project spreadsheet built from it) is CC BY-NC-ND 3.0, so it is linked, not copied. It is the main public record
   for Afghanistan (2015 to 2020), which New America does not track.

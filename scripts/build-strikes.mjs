@@ -11,9 +11,16 @@
 //   sheet LY 1M3Z6jZiPGTqtnXGIuY73Ugcs2Bo-9cl0V7Z13ACK0AI
 //   node scripts/build-strikes.mjs /tmp/na-PK.csv /tmp/na-YE.csv /tmp/na-SO.csv /tmp/na-LY.csv
 //
-// Kept: US drone, air and helicopter strikes with coordinates. Dropped: ground raids, rows New
-// America marks "remove" or "Insufficient Detail", strikes by other forces (the Libya sheet tracks
-// every belligerent), and rows without a date or coordinates. The script prints what it dropped.
+// Kept: US drone and air strikes with coordinates. Dropped: ground raids, rows New America marks
+// "remove" or "Insufficient Detail", strikes by other forces (the Libya sheet tracks every
+// belligerent, and its helicopter strikes are all non-US), and rows without a date or coordinates.
+// The script prints what it dropped.
+//
+// Deaths: New America splits each total into militants, civilians and people of unknown status. A
+// blank part next to a recorded total means New America counts nobody in that group (in every sheet
+// the blank parts' totals equal the sum of the other parts), so it is kept as null, shown as "none
+// recorded". Ids are derived from the record (country, date, place, coordinates), not its position,
+// so links to a strike survive a refresh of the data.
 import { readFileSync, writeFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 
@@ -83,14 +90,63 @@ const range = (low, high) => {
 }
 const round = (n) => Math.round(n * 1e4) / 1e4
 
-/** Strike type as recorded, or null for a row the layer leaves out. */
-function kindOf(type, country) {
+/** Whether a row is a drone or air strike. */
+function isStrike(type, country) {
   const t = clean(type).toLowerCase()
-  if (t === 'drone or air strike') return 'drone-or-air'
-  if (t === 'helicopter strike') return 'helicopter'
   // The Pakistan sheet leaves the type blank for its CIA drone strikes (2004-2017).
-  if (t === '' && country === 'PK') return 'drone-or-air'
-  return null
+  return t === 'drone or air strike' || (t === '' && country === 'PK')
+}
+
+/** President as a full name, from labels like "Trump (Term 1)" or "Obama". */
+const PRESIDENTS = {
+  bush: 'George W. Bush',
+  obama: 'Barack Obama',
+  'trump (term 1)': 'Donald Trump (first term)',
+  'trump (term 2)': 'Donald Trump (second term)',
+  biden: 'Joe Biden',
+}
+export function presidentName(value) {
+  const key = clean(value).toLowerCase().replace(/\s*\(insufficient detail\)$/, '')
+  return PRESIDENTS[key] ?? (clean(value) || null)
+}
+
+/** Outlet names, with bare schemes dropped and links reduced to their site's name. */
+export function outletName(value) {
+  const v = clean(value)
+  // Bare schemes and stray URL tails ("00.html?xid=…") are pieces of links split across cells.
+  if (isBlank(v) || /^https?:?\/*$/i.test(v) || /^\S*\.html?(\?\S*)?$/i.test(v)) return null
+  if (/^https?:\/\//i.test(v)) {
+    try {
+      return new URL(v).hostname.replace(/^www\./, '')
+    } catch {
+      return null
+    }
+  }
+  return v
+}
+
+/** 32-bit FNV-1a hash in base 36, used for stable ids. */
+function hash(text) {
+  let h = 0x811c9dc5
+  for (let i = 0; i < text.length; i++) {
+    h ^= text.charCodeAt(i)
+    h = Math.imul(h, 0x01000193)
+  }
+  return (h >>> 0).toString(36).padStart(7, '0')
+}
+
+/**
+ * Gives each strike an id built from what it records: `SO-20181025-<hash of place and coordinates>`.
+ * Records identical in all of those get `-2`, `-3`… in the sheet's order.
+ */
+export function assignIds(strikes) {
+  const seen = new Map()
+  return strikes.map((s) => {
+    const base = `${s.country}-${s.date.replaceAll('-', '')}-${hash(`${s.place ?? ''}|${s.lat}|${s.lng}`)}`
+    const n = (seen.get(base) ?? 0) + 1
+    seen.set(base, n)
+    return { id: n === 1 ? base : `${base}-${n}`, ...s }
+  })
 }
 
 /** Turns one sheet into strike records. Returns the kept records and a tally of dropped rows. */
@@ -108,8 +164,7 @@ export function convertSheet(country, rows) {
       drop('not a US strike')
       continue
     }
-    const kind = kindOf(get(row, 'strike_type'), country)
-    if (!kind) {
+    if (!isStrike(get(row, 'strike_type'), country)) {
       drop(`type "${clean(get(row, 'strike_type')) || 'blank'}"`)
       continue
     }
@@ -128,7 +183,7 @@ export function convertSheet(country, rows) {
       .map(clean)
       .filter((p, i, all) => !isBlank(p) && all.indexOf(p) === i)
       .join(', ')
-    const outlets = [...new Set(sourceCols.map((i) => clean(row[i])).filter((s) => !isBlank(s)))]
+    const outlets = [...new Set(sourceCols.map((i) => outletName(row[i])).filter(Boolean))]
     const target = clean(get(row, 'target_organization_name'))
     strikes.push({
       country,
@@ -136,11 +191,12 @@ export function convertSheet(country, rows) {
       place: place || null,
       lat: round(lat),
       lng: round(lng),
-      kind,
       strikes: num(get(row, 'strikes')) ?? num(get(row, 'individual_munitions')) ?? 1,
-      president: clean(get(row, 'president_name')) || null,
+      president: presidentName(get(row, 'president_name')),
       killed: range(get(row, 'total_low'), get(row, 'total_high')),
+      militants: range(get(row, 'militants_low'), get(row, 'militants_high')),
       civilians: range(get(row, 'civilians_low'), get(row, 'civilians_high')),
+      unknown: range(get(row, 'unknown_low'), get(row, 'unknown_high')),
       target: isBlank(target) ? null : target,
       outlets,
     })
@@ -158,23 +214,20 @@ function main() {
   SOURCES.forEach(({ country }, i) => {
     const { strikes, dropped } = convertSheet(country, parseCsv(readFileSync(inputs[i], 'utf8')))
     console.log(`${country}: kept ${strikes.length}; dropped`, dropped)
-    all.push(...strikes)
+    all.push(...assignIds(strikes))
   })
   all.sort((a, b) => a.date.localeCompare(b.date) || a.country.localeCompare(b.country))
-  const seen = {}
   const data = {
     source: 'New America, "America\'s Counterterrorism Wars"',
     license: 'CC BY 4.0',
     retrieved: new Date().toISOString().slice(0, 10),
     pages: Object.fromEntries(SOURCES.map((s) => [s.country, s.url])),
-    strikes: all.map((s) => {
-      const n = (seen[s.country] = (seen[s.country] ?? 0) + 1)
-      return { id: `${s.country}-${String(n).padStart(4, '0')}`, ...s }
-    }),
+    strikes: all,
   }
   const out = fileURLToPath(new URL('../public/data/us-strikes.json', import.meta.url))
   writeFileSync(out, JSON.stringify(data) + '\n')
-  console.log(`Wrote ${all.length} strikes to ${out}`)
+  const total = all.reduce((n, s) => n + s.strikes, 0)
+  console.log(`Wrote ${all.length} records (${total} strikes) to ${out}`)
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) main()

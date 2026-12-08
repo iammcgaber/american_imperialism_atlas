@@ -21,7 +21,7 @@ test('the strikes layer turns on from the map key and filters by year', async ({
 })
 
 test('a strike opens from a shared link, cites its source and closes with Escape', async ({ page }) => {
-  await gotoAndWait(page, '/?layers=strikes&point=strikes:SO-0100', 'text=Reported U.S. strike')
+  await gotoAndWait(page, '/?layers=strikes&point=strikes:SO-20181025-0c1lq15', 'text=Reported U.S. strike')
   await expect(page.getByRole('link', { name: /America's Counterterrorism Wars: Somalia/ })).toHaveAttribute(
     'href',
     'https://www.newamerica.org/insights/americas-counterterrorism-wars/the-war-in-somalia/',

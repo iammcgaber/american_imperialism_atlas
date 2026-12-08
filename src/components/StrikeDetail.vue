@@ -6,7 +6,8 @@
       tabindex="-1"
       class="rounded-sm text-lg font-bold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
     >
-      {{ KIND_LABEL[strike.kind] }}, {{ formatStrikeDate(strike.date) }}
+      {{ strike.strikes > 1 ? `${strike.strikes} drone or air strikes` : 'Drone or air strike' }},
+      {{ formatStrikeDate(strike.date) }}
     </h2>
 
     <dl class="mt-3 grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-sm">
@@ -21,8 +22,9 @@
     </dl>
 
     <p class="mt-2 text-xs text-muted-color">
-      Death counts are the lowest and highest figures in news and official reports. Who counts as a civilian follows
-      the source's definitions.
+      Death counts are the lowest and highest figures in news and official reports. New America splits each total into
+      militants, civilians and people of unknown status, following its own definitions; "none recorded" means it counts
+      nobody in that group for this strike.
     </p>
 
     <section class="mt-3 text-sm">
@@ -41,7 +43,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { useRoute, type RouteLocationRaw } from 'vue-router'
-import { KIND_LABEL, formatStrikeDate } from '@/components/map/strikesLayer'
+import { formatStrikeDate } from '@/components/map/strikesLayer'
 import { mapQuery } from '@/composables/useMapLayers'
 import { countryName } from '@/data/countries'
 import { formatRange, type Strike, type StrikeData } from '@/data/strikes'
@@ -66,8 +68,14 @@ const facts = computed(() => {
   return [
     { term: 'Place', value: s.place },
     { term: 'Reported killed', value: formatRange(s.killed) ?? 'Not reported' },
-    { term: 'Civilians killed', value: formatRange(s.civilians) ?? 'Not reported' },
-    { term: 'Strikes', value: s.strikes > 1 ? String(s.strikes) : null },
+    // The split only means something when a total was reported.
+    ...(s.killed
+      ? [
+          { term: 'Civilians', value: formatRange(s.civilians) ?? 'None recorded' },
+          { term: 'Militants', value: formatRange(s.militants) ?? 'None recorded' },
+          { term: 'Status unknown', value: formatRange(s.unknown) ?? 'None recorded' },
+        ]
+      : []),
     { term: 'Reported target', value: s.target },
     { term: 'President', value: s.president },
   ].filter((f): f is { term: string; value: string } => f.value !== null)

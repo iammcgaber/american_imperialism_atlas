@@ -1,6 +1,9 @@
-/** A reported US drone, air or helicopter strike, from New America's counterterrorism databases. */
+/** A reported U.S. drone or air strike record, from New America's counterterrorism databases. */
 export interface Strike {
-  /** Stable within one build: country code and a running number, e.g. "SO-0042". */
+  /**
+   * Built from the record (country, date, and a hash of place and coordinates), so it survives a
+   * refresh of the data, e.g. "SO-20181025-0urtwyk".
+   */
   id: string
   /** ISO 3166-1 alpha-2 of the country struck. */
   country: 'PK' | 'YE' | 'SO' | 'LY'
@@ -10,14 +13,19 @@ export interface Strike {
   place: string | null
   lat: number
   lng: number
-  kind: 'drone-or-air' | 'helicopter'
   /** How many strikes the record covers (usually 1). */
   strikes: number
   president: string | null
   /** Reported deaths as [low, high], or null when no figure was reported. */
   killed: [number, number] | null
-  /** Reported civilian deaths as [low, high], or null when no figure was reported. */
+  /**
+   * New America's split of `killed`. Null means New America counts nobody in that group for this
+   * strike ("none recorded"), not that the figure is missing.
+   */
+  militants: [number, number] | null
   civilians: [number, number] | null
+  /** People the reports did not identify as militants or civilians. */
+  unknown: [number, number] | null
   /** Group the strike reportedly targeted. */
   target: string | null
   /** News outlets and agencies New America cites for the strike. */
@@ -38,13 +46,14 @@ let cached: Promise<StrikeData> | undefined
 
 /** Loads the strikes layer on first use; it is served from /public so it stays out of the JS bundle. */
 export function loadStrikes(): Promise<StrikeData> {
-  cached ??= fetch(`${import.meta.env.BASE_URL}data/us-strikes.json`).then((response) => {
-    if (!response.ok) {
-      cached = undefined
-      throw new Error(`Could not load strike data (${response.status})`)
-    }
-    return response.json() as Promise<StrikeData>
-  })
+  if (!cached) {
+    cached = fetch(`${import.meta.env.BASE_URL}data/us-strikes.json`).then((response) => {
+      if (!response.ok) throw new Error(`Could not load strike data (${response.status})`)
+      return response.json() as Promise<StrikeData>
+    })
+    // Forget a failed load (offline, bad response) so that trying again fetches again.
+    cached.catch(() => (cached = undefined))
+  }
   return cached
 }
 
@@ -59,6 +68,11 @@ export function formatRange(range: [number, number] | null): string | null {
 export function radiusFor(strike: Strike): number {
   const deaths = strike.killed?.[1] ?? 0
   return Math.min(4 + Math.sqrt(deaths) * 1.5, 18)
+}
+
+/** How many strikes a list of records covers (a record can hold several). */
+export function countStrikes(strikes: Strike[]): number {
+  return strikes.reduce((n, s) => n + s.strikes, 0)
 }
 
 /** Strikes in a year range (inclusive). */

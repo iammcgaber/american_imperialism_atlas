@@ -48,7 +48,7 @@ export const PAGES: { name: string; path: string; ready: string }[] = [
   },
   {
     name: 'map with the strikes layer and a strike open',
-    path: '/?layers=strikes&point=strikes:SO-0100',
+    path: '/?layers=strikes&point=strikes:SO-20181025-0c1lq15',
     ready: 'text=Reported U.S. strike',
   },
   { name: 'about', path: '/about', ready: 'role=heading[name="About this atlas"]' },

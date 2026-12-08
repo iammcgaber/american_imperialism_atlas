@@ -81,16 +81,17 @@
         <a :href="`${repoUrl}/blob/main/THIRD_PARTY_NOTICES.md`" :class="linkClass" target="_blank" rel="noopener noreferrer">third-party notices</a>.
       </p>
 
-      <h2 class="mt-8 text-xl font-semibold">US drone and air strikes</h2>
+      <h2 class="mt-8 text-xl font-semibold">U.S. drone and air strikes</h2>
       <p class="mt-2">
-        The strikes layer shows US drone, air and helicopter strikes in Pakistan, Yemen, Somalia and Libya reported in
+        The strikes layer shows U.S. counterterrorism drone and air strikes in Pakistan, Yemen, Somalia and Libya reported in
         New America's
         <a href="https://www.newamerica.org/future-security/reports/americas-counterterrorism-wars/" :class="linkClass" target="_blank" rel="noopener noreferrer">America's Counterterrorism Wars</a>
         databases, used under
         <a href="https://creativecommons.org/licenses/by/4.0/" :class="linkClass" target="_blank" rel="noopener noreferrer">CC BY 4.0</a>.
         Death counts are the low and high figures in news and official reports, and many strikes were never
         acknowledged, so the map shows what was reported rather than a full count. Strikes in Afghanistan, Iraq and Syria
-        are not included. For Afghanistan from 2015 to 2020, see the
+        are not included, and neither are the 2024–25 U.S. strikes on the Houthis in Yemen, which were a military
+        campaign rather than counterterrorism strikes and are not in New America's data. For Afghanistan from 2015 to 2020, see the
         <a href="https://www.thebureauinvestigates.com/projects/drone-war" :class="linkClass" target="_blank" rel="noopener noreferrer">Bureau of Investigative Journalism's drone war records</a>.
       </p>
 

@@ -9,6 +9,13 @@ import { loadStrikes, strikesBetween, type StrikeData } from '@/data/strikes'
 const data = shallowRef<StrikeData | null>(null)
 const status = ref<'idle' | 'loading' | 'loaded' | 'error'>('idle')
 const years = ref<[number, number] | null>(null)
+/** Bumped by "Try again" after a failed load; the map watches it and loads again. */
+const attempt = ref(0)
+
+function retry() {
+  status.value = 'idle'
+  attempt.value++
+}
 
 /** Every year from the first strike to the last. */
 const yearOptions = computed(() => {
@@ -40,5 +47,5 @@ async function ensure(): Promise<StrikeData> {
 }
 
 export function useStrikes() {
-  return { data, status, years, yearOptions, visible, ensure }
+  return { data, status, years, yearOptions, visible, ensure, retry, attempt }
 }

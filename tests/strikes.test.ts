@@ -1,8 +1,8 @@
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { convertSheet, parseCsv, toIsoDate } from '../scripts/build-strikes.mjs'
-import { COUNTRY_BOUNDS, formatRange, radiusFor, strikesBetween, type Strike, type StrikeData } from '@/data/strikes'
+import { assignIds, convertSheet, outletName, parseCsv, presidentName, toIsoDate } from '../scripts/build-strikes.mjs'
+import { COUNTRY_BOUNDS, countStrikes, formatRange, radiusFor, strikesBetween, type Strike, type StrikeData } from '@/data/strikes'
 
 const data = JSON.parse(
   readFileSync(resolve(import.meta.dirname, '../public/data/us-strikes.json'), 'utf8'),
@@ -30,10 +30,23 @@ describe('bundled strike data', () => {
     }
   })
 
-  it('keeps death ranges ordered and civilians within the total', () => {
+  it('keeps death ranges ordered, and the parts never exceed the total', () => {
     for (const s of data.strikes) {
-      if (s.killed) expect(s.killed[0], s.id).toBeLessThanOrEqual(s.killed[1])
-      if (s.civilians) expect(s.civilians[0], s.id).toBeLessThanOrEqual(s.civilians[1])
+      for (const part of [s.killed, s.militants, s.civilians, s.unknown]) {
+        if (part) expect(part[0], s.id).toBeLessThanOrEqual(part[1])
+      }
+      const lows = [s.militants, s.civilians, s.unknown].reduce((n, p) => n + (p?.[0] ?? 0), 0)
+      if (s.killed) expect(lows, s.id).toBeLessThanOrEqual(s.killed[1])
+    }
+  })
+
+  it('counts strikes, not records', () => {
+    expect(countStrikes(data.strikes)).toBeGreaterThan(data.strikes.length)
+  })
+
+  it('lists outlets as names, not links or link fragments', () => {
+    for (const s of data.strikes) {
+      for (const outlet of s.outlets) expect(outlet, s.id).not.toMatch(/^https?:|\.html?\b/i)
     }
   })
 })
@@ -50,6 +63,24 @@ describe('build-strikes script', () => {
     expect(toIsoDate('7/4/2018')).toBe('2018-07-04')
     expect(toIsoDate('43919')).toBe('2020-03-29')
     expect(toIsoDate('soon')).toBeNull()
+  })
+
+  it('gives ids that survive a strike being added before them', () => {
+    const strike = (date: string, place: string) => ({ country: 'SO', date, place, lat: 2, lng: 45 })
+    const before = assignIds([strike('2018-01-01', 'A'), strike('2018-02-01', 'B'), strike('2018-02-01', 'B')])
+    const after = assignIds([strike('2017-06-01', 'Z'), strike('2018-01-01', 'A'), strike('2018-02-01', 'B'), strike('2018-02-01', 'B')])
+    expect(after.slice(1).map((s) => s.id)).toEqual(before.map((s) => s.id))
+    expect(before[2]!.id).toBe(`${before[1]!.id}-2`)
+    expect(before[0]!.id).toMatch(/^SO-20180101-[0-9a-z]{7}$/)
+  })
+
+  it('tidies outlet names and presidents', () => {
+    expect(outletName('http')).toBeNull()
+    expect(outletName('00.html?xid=rss-mostpopular')).toBeNull()
+    expect(outletName('https://www.facebook.com/somepage/posts/1')).toBe('facebook.com')
+    expect(outletName('AFP/ET')).toBe('AFP/ET')
+    expect(presidentName('Trump (Term 1) (insufficient detail)')).toBe('Donald Trump (first term)')
+    expect(presidentName('Obama')).toBe('Barack Obama')
   })
 
   it('keeps US strikes with coordinates and drops the rest', () => {
@@ -108,6 +139,8 @@ describe('StrikeDetail', () => {
     })
     expect(wrapper.get('h2').attributes('id')).toBe('h')
     expect(wrapper.text()).toContain('Reported killed')
+    expect(wrapper.text()).toContain('Status unknown')
+    expect(wrapper.text()).not.toContain('Not reported')
     const links = wrapper.findAll('a').map((a) => a.attributes('href'))
     expect(links).toContain('/country/SO?layers=strikes')
     expect(links).toContain(data.pages.SO)
