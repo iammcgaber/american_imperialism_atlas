@@ -6,9 +6,11 @@ import { parseFrontmatter } from '../../build/frontmatter.ts'
 import type { z } from 'zod'
 import { findCitationGroups } from './citation-syntax.ts'
 import {
+  baseFrontmatterSchema,
   interventionFrontmatterSchema,
   quizQuestionFrontmatterSchema,
   type Intervention,
+  type MilitaryBase,
   type QuizQuestion,
 } from './schema.ts'
 
@@ -82,7 +84,12 @@ function excerpt(text: string): string {
  * entries and quiz questions: every cited key exists, every source is cited,
  * every paragraph and list item cites, no images or embeds, no long quotations.
  */
-export function checkBody(body: string, sources: readonly { id: string }[], report: (message: string) => void): void {
+export function checkBody(
+  body: string,
+  sources: readonly { id: string }[],
+  report: (message: string) => void,
+  { requireAllCited = true }: { requireAllCited?: boolean } = {},
+): void {
   for (const group of findCitationGroups(body)) {
     if (!group.parsed.ok) {
       report(
@@ -96,7 +103,7 @@ export function checkBody(body: string, sources: readonly { id: string }[], repo
   for (const key of cited) {
     if (!sourceIds.has(key)) report(`Citation [@${key}] has no matching entry in sources`)
   }
-  for (const id of sourceIds) {
+  for (const id of requireAllCited ? sourceIds : []) {
     if (!cited.includes(id)) report(`Source "${id}" is listed but never cited in the body`)
   }
 
@@ -219,4 +226,45 @@ export function checkEntries(files: Record<string, string>): { entries: Interven
     else issues.push(...result.issues)
   }
   return { entries, issues }
+}
+
+export type BaseParseResult = { ok: true; base: MilitaryBase; issues: [] } | { ok: false; issues: ContentIssue[] }
+
+/**
+ * Parse and validate one base. The body is optional. When there is one, it follows the entry rules,
+ * but a source may go uncited because it can support the frontmatter (name, category, location).
+ */
+export function parseBase(raw: string, file: string): BaseParseResult {
+  const issues: ContentIssue[] = []
+  const report = (message: string) => issues.push({ file, message })
+
+  const read = readContentFile(raw, file, baseFrontmatterSchema, report)
+  if (!read) return { ok: false, issues }
+  const { data, body } = read
+
+  if (body) checkBody(body, data.sources, report, { requireAllCited: false })
+
+  if (issues.length > 0) return { ok: false, issues }
+  return { ok: true, base: { ...data, body }, issues: [] }
+}
+
+/** Validate the bases. `interventionIds` are the known entry ids, for `related` links. */
+export function checkBases(
+  files: Record<string, string>,
+  interventionIds: Iterable<string>,
+): { bases: MilitaryBase[]; issues: ContentIssue[] } {
+  const known = new Set(interventionIds)
+  const bases: MilitaryBase[] = []
+  const issues: ContentIssue[] = []
+  for (const [file, raw] of Object.entries(files)) {
+    const result = parseBase(raw, file)
+    if (!result.ok) {
+      issues.push(...result.issues)
+      continue
+    }
+    const missing = result.base.related.filter((id) => !known.has(id))
+    for (const id of missing) issues.push({ file, message: `related: no entry "${id}" in content/interventions` })
+    if (missing.length === 0) bases.push(result.base)
+  }
+  return { bases, issues }
 }

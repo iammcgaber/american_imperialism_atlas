@@ -41,6 +41,11 @@ export const PAGES: { name: string; path: string; ready: string }[] = [
   { name: 'country with entries', path: '/country/IR', ready: 'role=heading[name="Iran"]' },
   { name: 'event', path: '/country/GT/guatemala-1954-coup', ready: 'role=heading[name="Guatemala"]' },
   { name: 'country without entries', path: '/country/NO', ready: 'text=No interventions have been documented' },
+  {
+    name: 'country with the bases layer and a base open',
+    path: '/country/JP?layers=bases&point=bases:kadena-air-base',
+    ready: 'role=heading[name="Kadena Air Base"]',
+  },
   { name: 'about', path: '/about', ready: 'role=heading[name="About this atlas"]' },
   { name: 'not found', path: '/no-such-page', ready: 'role=heading[name="Page not found"]' },
 ]

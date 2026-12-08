@@ -60,6 +60,7 @@ import CountrySelect from '@/components/CountrySelect.vue'
 import { COUNTRY_DRAWER_TITLE_ID } from '@/a11y'
 import { useAtlasStore } from '@/stores/atlas'
 import { useTheme } from '@/composables/useTheme'
+import { mapQuery } from '@/composables/useMapLayers'
 
 const store = useAtlasStore()
 const route = useRoute()
@@ -71,7 +72,10 @@ const selectedCode = computed(() => (typeof route.params.code === 'string' ? rou
  * screen-reader users land on the timeline instead of having to tab across the map to reach it.
  */
 async function openCountry(code: string) {
-  await router.push({ name: 'country', params: { code } })
+  // Keep the map's layers on when moving from one country to another.
+  const onMap = route.name === 'home' || route.name === 'country' || route.name === 'event'
+  const query = onMap ? mapQuery(route.query) : {}
+  await router.push({ name: 'country', params: { code }, query })
   await nextTick()
   // The search box returns focus to itself as its list closes; move it on after that.
   setTimeout(() => document.getElementById(COUNTRY_DRAWER_TITLE_ID)?.focus(), 0)
