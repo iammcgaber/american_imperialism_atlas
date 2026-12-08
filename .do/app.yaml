@@ -15,6 +15,10 @@ static_sites:
     output_dir: dist
     # Single-page app: unknown paths (e.g. /country/IR) serve index.html and the router takes over.
     catchall_document: index.html
+    # Static sites can't set response headers: App Platform sends hashed /assets files with a fixed
+    # Cache-Control of 10 seconds in browsers (24 hours at its CDN), and the app spec has no
+    # setting to change it. Longer browser caching needs a custom domain behind a CDN that can
+    # override the header, or a paid service component instead of a static site.
     envs:
       - key: VITE_PRIMEUI_LICENSE
         scope: BUILD_TIME
