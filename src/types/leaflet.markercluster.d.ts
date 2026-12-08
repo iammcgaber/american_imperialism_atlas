@@ -11,7 +11,6 @@ export class MarkerCluster<M extends L.Layer = L.Marker> extends L.Marker {
   getAllChildMarkers(): M[]
   getBounds(): L.LatLngBounds
   zoomToBounds(options?: L.FitBoundsOptions): void
-  spiderfy(): void
 }
 
 export interface MarkerClusterGroupOptions<M extends L.Layer = L.Marker> extends L.LayerOptions {

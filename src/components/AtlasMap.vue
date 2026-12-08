@@ -68,9 +68,10 @@
             <template v-if="isOn(mapLayer.id)">
               <div v-if="mapLayer.id === 'bases'" class="mt-2 flex flex-col gap-1">
                 <p v-if="store.basesStatus === 'loading'" aria-live="polite">Loading bases…</p>
-                <p v-else-if="store.basesStatus === 'error'" class="text-red-700 dark:text-red-300" role="alert">
-                  Could not load the bases. Try again.
-                </p>
+                <div v-else-if="store.basesStatus === 'error'" class="flex flex-col items-start gap-1">
+                  <p class="text-red-700 dark:text-red-300" role="alert">Could not load the bases.</p>
+                  <Button label="Try again" size="small" severity="secondary" @click="syncBasesLayer" />
+                </div>
                 <template v-else>
                   <p class="flex items-center gap-2">
                     <span class="atlas-base atlas-base--persistent atlas-base--legend" aria-hidden="true"><span /></span>
@@ -258,10 +259,16 @@ function isActivationKey(event: L.LeafletEvent): boolean {
   return key === 'Enter' || key === ' '
 }
 
-/** What clicking a cluster does: zoom in to split it, or fan it out at the closest zoom. */
-function openCluster(cluster: MarkerCluster) {
-  if (map && map.getZoom() >= map.getMaxZoom()) cluster.spiderfy()
-  else cluster.zoomToBounds({ padding: [40, 40] })
+/**
+ * Space on a cluster does what a click does. On Leaflet 1.x, markercluster already handles Enter itself (it listens to
+ * `clusterkeypress` and ignores other keys), so handling Enter here too would open and close a fan in one press.
+ */
+function openClusterOnSpace(group: MarkerClusterGroup, event: L.LeafletEvent) {
+  const original = (event as L.LeafletKeyboardEvent).originalEvent
+  if (original?.key !== ' ') return
+  original.preventDefault()
+  // The group renames events from a cluster, so this reaches its handlers as `clusterclick`.
+  group.fire('click', { layer: (event as ClusterEvent).layer })
 }
 
 function buildSmallCountries(countries: SmallCountry[]) {
@@ -290,9 +297,7 @@ function buildSmallCountries(countries: SmallCountry[]) {
     return marker
   })
   smallGroup.addLayers(markers)
-  smallGroup.on('clusterkeypress', (event) => {
-    if (isActivationKey(event)) openCluster((event as ClusterEvent).layer)
-  })
+  smallGroup.on('clusterkeypress', (event) => smallGroup && openClusterOnSpace(smallGroup, event))
   smallGroup.on('clustermouseover', (event) => {
     const { layer: cluster } = event as ClusterEvent
     cluster.bindTooltip(clusterTooltipFor(cluster), { direction: 'top', offset: [0, -12] }).openTooltip()
@@ -395,9 +400,7 @@ function buildBases(bases: MilitaryBase[]) {
     const { layer: cluster } = event as ClusterEvent
     cluster.bindTooltip(basesByCountry(clusterBases(cluster)), { direction: 'top', offset: [0, -14] }).openTooltip()
   })
-  baseGroup.on('clusterkeypress', (event) => {
-    if (isActivationKey(event)) openCluster((event as ClusterEvent).layer)
-  })
+  baseGroup.on('clusterkeypress', (event) => baseGroup && openClusterOnSpace(baseGroup, event))
 }
 
 function tooltipForBase(base: MilitaryBase): HTMLElement {
@@ -428,7 +431,7 @@ async function syncBasesLayer() {
     }
     showPointBase()
   } catch {
-    // The key shows the error; switching the layer off and on again retries.
+    // The key shows the error and a button that calls this again.
   }
 }
 

@@ -3,7 +3,12 @@ id: king-faisal-air-base
 name: 'King Faisal Air Base'
 country: SA
 category: other
-location_note: 'Not mapped yet: CRS lists this base under Saudi Arabia, but the Wikidata item of the same name with coordinates is in Jordan. Needs a human check.'
+location:
+  lat: 28.3972
+  lon: 36.5789
+  precision: approximate
+  wikidata: Q244232
+location_note: 'Placed at the city of Tabuk. CRS lists this base under Saudi Arabia, and the Royal Saudi Air Force''s King Faisal Air Base (Wikidata Q85874245, which has no coordinates) is at Tabuk. A different base of the same name is at al-Jafr, Jordan (Q86659984); this entry follows the country CRS gives.'
 sources:
   - id: crs-r48123
     type: report
