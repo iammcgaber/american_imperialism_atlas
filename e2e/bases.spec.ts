@@ -26,6 +26,16 @@ test('a base opens from the country panel and closes with Escape', async ({ page
   await expect(page).toHaveURL(/point=bases(:|%3A)soto-cano-air-base/)
   const heading = page.getByRole('heading', { name: 'Soto Cano Air Base' })
   await expect(heading).toBeFocused()
+  // On phones the country panel covers the map, so it has to close for the base to show.
+  await expect(heading).toBeInViewport()
+  await expect
+    .poll(() =>
+      heading.evaluate((el) => {
+        const box = el.getBoundingClientRect()
+        return el.contains(document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2))
+      }),
+    )
+    .toBe(true)
   await expect(page.getByRole('link', { name: 'U.S. Overseas Basing: Background and Issues for Congress' })).toHaveAttribute(
     'href',
     'https://www.congress.gov/crs-product/R48123',
@@ -43,3 +53,15 @@ test('a base marker opens with the keyboard', async ({ page, isMobile }) => {
   await page.keyboard.press('Enter')
   await expect(page.getByRole('heading', { name: 'U.S. Army Garrison Kwajalein Atoll' })).toBeFocused()
 })
+
+for (const key of ['Enter', 'Space']) {
+  test(`a cluster of bases opens with ${key}`, async ({ page, isMobile }) => {
+    test.skip(isMobile, 'Phones have no keyboard')
+    await gotoAndWait(page, '/?layers=bases', '.atlas-base-cluster')
+    const markers = page.locator('.leaflet-marker-icon.atlas-base')
+    const before = await markers.count()
+    await page.getByRole('button', { name: /U\.S\. bases: .*Japan/ }).first().focus()
+    await page.keyboard.press(key)
+    await expect.poll(() => markers.count()).toBeGreaterThan(before)
+  })
+}

@@ -70,7 +70,7 @@
             size="small"
             text
             class="shrink-0"
-            @click="selectPoint('bases', base.id, { focus: true })"
+            @click="showOnMap(base.id)"
           />
           <span v-else class="shrink-0 text-xs text-muted-color">Location not mapped</span>
         </li>
@@ -88,6 +88,7 @@ import InterventionCard from './InterventionCard.vue'
 import { CATEGORY_LABELS, basesForCountry } from '@/data/bases'
 import { useMapLayers } from '@/composables/useMapLayers'
 import { COUNTRY_DRAWER_TITLE_ID, focusCountrySearch } from '@/a11y'
+import { countryPanelWidth } from '@/layout'
 
 /** Labels the panel, and is where focus goes when a country is picked from the search box. */
 const headingId = COUNTRY_DRAWER_TITLE_ID
@@ -102,6 +103,12 @@ const state = computed(() => (props.code ? (store.status.get(props.code) ?? 'loa
 
 const basesHeadingId = `${headingId}-bases`
 const { selectPoint } = useMapLayers()
+
+async function showOnMap(id: string) {
+  await selectPoint('bases', id, { focus: true })
+  // On phones this panel covers the whole map, so close it to show the base. The URL keeps the base selected.
+  if (countryPanelWidth() === 0) emit('close')
+}
 const countryBases = computed(() => (props.code ? basesForCountry(store.bases, props.code) : []))
 
 watch(

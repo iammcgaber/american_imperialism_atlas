@@ -6,11 +6,12 @@ in the URL too (`?layers=bases&point=bases:kadena-air-base`), so a link opens th
 
 ## Where the list comes from
 
-The first version holds the 128 bases in 51 countries and territories that the Congressional Research Service listed
+The first version holds the 128 bases in 49 countries and territories that the Congressional Research Service listed
 in July 2024 (Luke A. Nicastro and Andrew Tilghman, [*U.S. Overseas Basing: Background and Issues for
 Congress*](https://www.congress.gov/crs-product/R48123), CRS Report R48123, appendix B, table B-1). Each base file
 cites its row of that table (`pages: 'App. B, table B-1, no. 125'`). CRS reports are works of the U.S. government and
-are in the public domain.
+are in the public domain. The report's appendix A summarizes basing arrangements in 51 host nations, which is not
+the same set of places as table B-1, so the two counts differ.
 
 CRS sorts bases into two groups, which the map draws differently:
 
@@ -52,9 +53,10 @@ location_note: '...'     # required unless precision is site; say what the marke
 - Use `precision: approximate` when CRS names only a town or region, or Wikidata has no item for the base. Put the
   marker on the nearest named place and say what it is in `location_note`.
 - Leave `location` out when no source gives the location, and explain why in `location_note`. The base then appears
-  in its country's list as "Location not mapped" but not on the map. Two bases are like this now: Command Post Tango
-  in South Korea, and King Faisal Air Base, which CRS lists under Saudi Arabia while Wikidata's item of that name, with
-  coordinates, is in Jordan.
+  in its country's list as "Location not mapped" but not on the map. One base is like this now: Command Post Tango in
+  South Korea.
+- Follow the country CRS gives when two places share a name. King Faisal Air Base is listed under Saudi Arabia, so it
+  is placed at Tabuk, home of the Royal Saudi Air Force base of that name, and not at the Jordanian base at al-Jafr.
 
 ## Adding or changing a base
 
