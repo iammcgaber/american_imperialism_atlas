@@ -3,7 +3,7 @@ id: united-states-1830-indian-removal
 title: The Indian Removal Act and the forced expulsion of eastern Native nations
 countries: [US]
 start: 1830-05-28
-types: [annexation]
+types: [forced-removal]
 summary: >-
   Under the Indian Removal Act of 1830, the United States pushed Native nations in the East to cede
   their homelands and move west of the Mississippi. Some 50,000 people were relocated, and
