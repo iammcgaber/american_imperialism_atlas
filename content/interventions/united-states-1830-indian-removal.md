@@ -3,12 +3,11 @@ id: united-states-1830-indian-removal
 title: The Indian Removal Act and the forced expulsion of eastern Native nations
 countries: [US]
 start: 1830-05-28
-end: '1839'
 types: [annexation]
 summary: >-
-  The Indian Removal Act of 1830 let the president trade western land for Native lands inside the
-  states. Nearly 50,000 people were moved west, opening 25 million acres to white settlement, and
-  thousands of Cherokees died on the forced march known as the Trail of Tears.
+  Under the Indian Removal Act of 1830, the United States pushed Native nations in the East to cede
+  their homelands and move west of the Mississippi. Some 50,000 people were relocated, and
+  thousands of Cherokees died after troops forced them out in 1838.
 sources:
   - id: jackson-1830-12-06
     type: government-document
@@ -20,10 +19,20 @@ sources:
     date: 1830-12-06
     url: https://www.presidency.ucsb.edu/documents/second-annual-message-3
     accessed: 2026-12-08
+  - id: oh-indian-treaties
+    type: web-page
+    kind: secondary
+    title: Indian Treaties and the Removal Act of 1830
+    authors: ['Office of the Historian']
+    container: Milestones in the History of U.S. Foreign Relations
+    publisher: U.S. Department of State
+    url: https://history.state.gov/milestones/1830-1860/indian-treaties
+    accessed: 2026-12-08
   - id: nara-jackson-removal-message
-    type: archival-collection
-    kind: primary
+    type: web-page
+    kind: secondary
     title: President Andrew Jackson's Message to Congress 'On Indian Removal' (1830)
+    authors: ['National Archives']
     container: Milestone Documents
     publisher: U.S. National Archives and Records Administration
     url: https://www.archives.gov/milestone-documents/jacksons-message-to-congress-on-indian-removal
@@ -42,6 +51,10 @@ status: draft
 last_reviewed: 2026-12-08
 ---
 
-President Andrew Jackson signed the Indian Removal Act on 28 May 1830. It authorized the president to grant lands west of the Mississippi in exchange for Indian lands within existing states [@loc-indian-removal-guide]. In his annual message that December, Jackson told Congress that removal "beyond the white settlements" was nearing "a happy consummation." He said it would "relieve the whole State of Mississippi and the western part of Alabama of Indian occupancy," and argued that the federal government had a duty to the states to "extinguish as soon as possible the Indian title" to lands within their borders [@jackson-1830-12-06].
+Andrew Jackson signed the Indian Removal Act into law on 28 May 1830 [@loc-indian-removal-guide]. The law let the president offer land west of the Mississippi to nations that gave up their homelands in the East, with help paying for the move and a promise of federal protection in the new territory. The State Department's historians write that, with the Act in place, Jackson's government was free to "persuade, bribe, and threaten" nations into signing removal treaties [@oh-indian-treaties].
 
-According to the National Archives, Jackson's administration negotiated almost 70 removal treaties, which led to the relocation of nearly 50,000 eastern Indians to Indian Territory, later eastern Oklahoma, and opened 25 million acres to white settlement and the expansion of slavery. When many Cherokees refused to leave under the 1836 Treaty of New Echota, which many Cherokees opposed,, General Winfield Scott was given 3,000 troops and authority to raise militia to force their removal. About 4,000 of 16,000 Cherokees died during the forced march of 1838–39, known as the Trail of Tears [@nara-jackson-removal-message; @loc-indian-removal-guide].
+In his annual message that December, Jackson told Congress that removal "beyond the white settlements" was nearing "a happy consummation." Clearing Native people out, he said, would open Mississippi and western Alabama to rapid growth in "population, wealth, and power," and the federal government owed it to the states to "extinguish as soon as possible the Indian title" to land inside their borders [@jackson-1830-12-06].
+
+By the time Jackson left office, his administration had concluded close to 70 removal treaties. Roughly 50,000 people from eastern nations were moved to Indian Territory, in what is now eastern Oklahoma, and millions of acres in the East were opened to white settlers. The National Archives adds that much of that land was in the South, so removal also widened the reach of slavery [@oh-indian-treaties; @nara-jackson-removal-message].
+
+The Cherokee Nation fought removal in the courts, and in 1832 the Supreme Court held that Georgia's laws did not apply on Cherokee land, but Jackson ignored the ruling. A minority faction of Cherokees signed the Treaty of New Echota, which most of the nation, led by Principal Chief John Ross, rejected. In 1838 federal troops and Georgia militia drove the Cherokees west. The Office of the Historian puts the deaths on that march, the "Trail of Tears," at an estimated three to four thousand out of fifteen to sixteen thousand people. By the 1840s, apart from Seminoles still holding out in Florida, no Native nations remained in the American South [@oh-indian-treaties; @loc-indian-removal-guide].
