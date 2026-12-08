@@ -1,14 +1,14 @@
 ---
 id: king-faisal-air-base
 name: 'King Faisal Air Base'
-country: JO
+country: SA
 category: other
 location:
-  lat: 30.3426
-  lon: 36.1471
-  precision: site
-  wikidata: Q86659984
-location_note: 'CRS lists this base under Saudi Arabia, which looks like an error: it is placed at the King Faisal Air Base near al-Jafr, Jordan, where U.S. forces are reported. See the text below.'
+  lat: 28.3972
+  lon: 36.5789
+  precision: approximate
+  wikidata: Q244232
+location_note: 'Placed at the city of Tabuk. CRS lists this base under Saudi Arabia, and the Royal Saudi Air Force''s King Faisal Air Base (Wikidata Q85874245, which has no coordinates) is at Tabuk. A different base of the same name is at al-Jafr, Jordan (Q86659984); this entry follows the country CRS gives.'
 sources:
   - id: crs-r48123
     type: report
@@ -21,23 +21,6 @@ sources:
     url: https://www.congress.gov/crs-product/R48123
     accessed: 2026-12-08
     pages: 'App. B, table B-1, no. 103'
-  - id: abc-2016-11-04-jordan-shooting
-    type: news-article
-    kind: primary
-    title: '3 US Service Members Killed in Gunfire at Jordanian Military Base'
-    authors: ['Martinez, Luis']
-    container: ABC7
-    publisher: ABC News
-    date: 2016-11-04
-    url: https://abc7.com/news/us-service-member-killed-in-gunfire-at-jordanian-military-base/1589378
-    accessed: 2026-12-08
 status: draft
 last_reviewed: 2026-12-08
 ---
-
-The Congressional Research Service lists King Faisal Air Base under Saudi Arabia, as a site without a persistent U.S.
-military presence [@crs-r48123].
-
-The atlas places it in Jordan instead. In November 2016, three U.S. service members were killed by gunfire at the gate
-of King Faisal military base in Jordan, according to the Pentagon, and the Jordanian military said the base is near the
-southern city of Al-Jafr [@abc-2016-11-04-jordan-shooting].
