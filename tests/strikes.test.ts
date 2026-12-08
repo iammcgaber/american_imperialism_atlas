@@ -1,0 +1,101 @@
+import { readFileSync } from 'node:fs'
+import { resolve } from 'node:path'
+import { describe, expect, it } from 'vitest'
+import { convertSheet, parseCsv, toIsoDate } from '../scripts/build-strikes.mjs'
+import { COUNTRY_BOUNDS, formatRange, radiusFor, strikesBetween, type Strike, type StrikeData } from '@/data/strikes'
+
+const data = JSON.parse(
+  readFileSync(resolve(import.meta.dirname, '../public/data/us-strikes.json'), 'utf8'),
+) as StrikeData
+
+describe('bundled strike data', () => {
+  it('records its source and license', () => {
+    expect(data.license).toBe('CC BY 4.0')
+    expect(Object.keys(data.pages).sort()).toEqual(['LY', 'PK', 'SO', 'YE'])
+    for (const url of Object.values(data.pages)) expect(url).toMatch(/^https:\/\/www\.newamerica\.org\//)
+  })
+
+  it('has unique ids, valid dates and sorted order', () => {
+    const ids = data.strikes.map((s) => s.id)
+    expect(new Set(ids).size).toBe(ids.length)
+    for (const s of data.strikes) expect(s.date, s.id).toMatch(/^(19|20)\d\d-\d\d-\d\d$/)
+    const dates = data.strikes.map((s) => s.date)
+    expect([...dates].sort()).toEqual(dates)
+  })
+
+  it('places every strike inside its country', () => {
+    for (const s of data.strikes) {
+      const [south, west, north, east] = COUNTRY_BOUNDS[s.country]
+      expect(s.lat >= south && s.lat <= north && s.lng >= west && s.lng <= east, `${s.id} ${s.lat},${s.lng}`).toBe(true)
+    }
+  })
+
+  it('keeps death ranges ordered and civilians within the total', () => {
+    for (const s of data.strikes) {
+      if (s.killed) expect(s.killed[0], s.id).toBeLessThanOrEqual(s.killed[1])
+      if (s.civilians) expect(s.civilians[0], s.id).toBeLessThanOrEqual(s.civilians[1])
+    }
+  })
+})
+
+describe('build-strikes script', () => {
+  it('parses quoted CSV fields', () => {
+    expect(parseCsv('a,b\n"x, ""y""",z\r\n')).toEqual([
+      ['a', 'b'],
+      ['x, "y"', 'z'],
+    ])
+  })
+
+  it('reads US-style and Excel serial dates', () => {
+    expect(toIsoDate('7/4/2018')).toBe('2018-07-04')
+    expect(toIsoDate('43919')).toBe('2020-03-29')
+    expect(toIsoDate('soon')).toBeNull()
+  })
+
+  it('keeps US strikes with coordinates and drops the rest', () => {
+    const header = ['us_munitions', 'date_of_record', 'village', 'city_district', 'strike_type', 'geo_lat', 'geo_lon', 'total_low', 'total_high', 'source1']
+    const rows = [
+      header,
+      ['US:', '43000', 'Sabratha', 'Sabratha', 'Drone or Air Strike', '32.79', '12.48', '40', '50', 'AFRICOM'],
+      ['Non-US:', '43000', 'Sirte', 'Sirte', 'Drone or Air Strike', '31.2', '16.6', '1', '1', ''],
+      ['US:', '43000', 'Unknown', 'Unknown', 'Drone or Air Strike', '', '', '1', '1', ''],
+    ]
+    const { strikes, dropped } = convertSheet('LY', rows)
+    expect(strikes).toHaveLength(1)
+    expect(strikes[0]).toMatchObject({ place: 'Sabratha', killed: [40, 50], outlets: ['AFRICOM'] })
+    expect(dropped).toEqual({ 'not a US strike': 1, 'no coordinates': 1 })
+  })
+})
+
+describe('strike helpers', () => {
+  const strike = (killed: [number, number] | null, date = '2010-01-01') => ({ killed, date }) as Strike
+
+  it('formats ranges', () => {
+    expect(formatRange([3, 3])).toBe('3')
+    expect(formatRange([3, 5])).toBe('3–5')
+    expect(formatRange(null)).toBeNull()
+  })
+
+  it('sizes markers by deaths, within limits', () => {
+    expect(radiusFor(strike(null))).toBe(4)
+    expect(radiusFor(strike([0, 9]))).toBeGreaterThan(radiusFor(strike([0, 1])))
+    expect(radiusFor(strike([0, 10_000]))).toBe(18)
+  })
+
+  it('filters by year range', () => {
+    const list = [strike(null, '2004-06-17'), strike(null, '2011-01-01'), strike(null, '2026-12-01')]
+    expect(strikesBetween(list, 2005, 2025)).toHaveLength(1)
+  })
+})
+
+describe('StrikeDetail', () => {
+  it('shows the counts and cites New America', async () => {
+    const { mount } = await import('@vue/test-utils')
+    const { default: StrikeDetail } = await import('@/components/StrikeDetail.vue')
+    const somalia = data.strikes.find((s) => s.country === 'SO' && s.killed && s.killed[1] > 0)!
+    const wrapper = mount(StrikeDetail, { props: { strike: somalia, pages: data.pages, retrieved: data.retrieved } })
+    expect(wrapper.text()).toContain('Somalia')
+    expect(wrapper.text()).toContain('Reported killed')
+    expect(wrapper.find('a').attributes('href')).toBe(data.pages.SO)
+  })
+})
