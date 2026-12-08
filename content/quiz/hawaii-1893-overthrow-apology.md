@@ -9,8 +9,8 @@ choices:
   - '1876'
   - '1959'
 answer: 0
-countries: []
-related: []
+countries: [US]
+related: [hawaii-1893-overthrow]
 sources:
   - id: pl-103-150
     type: government-document
