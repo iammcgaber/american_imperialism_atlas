@@ -10,7 +10,7 @@
   >
     <p class="text-sm text-muted-color">{{ formatRange(doc.start, doc.end) }}</p>
     <h3 class="mt-1 text-lg font-semibold leading-snug">
-      <RouterLink :to="{ name: 'event', params: { code, event: doc.id } }" class="hover:underline">
+      <RouterLink :to="{ name: 'event', params: { code, event: doc.id }, query: mapQuery(route.query) }" class="hover:underline">
         {{ doc.title }}
       </RouterLink>
     </h3>
@@ -52,6 +52,10 @@
 <script setup lang="ts">
 import { formatRange, formatType } from '@/data/countries'
 import type { InterventionDocument } from '@/data/types'
+import { useRoute } from 'vue-router'
+import { mapQuery } from '@/composables/useMapLayers'
 
 defineProps<{ doc: InterventionDocument; code: string; active?: boolean }>()
+
+const route = useRoute()
 </script>

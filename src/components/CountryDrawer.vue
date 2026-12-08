@@ -49,6 +49,33 @@
         <InterventionCard :doc="item" :code="code!" :active="item.id === event" class="mb-4" />
       </template>
     </Timeline>
+
+    <section v-if="countryBases.length" class="mt-6 border-t border-surface-200 pt-4 dark:border-surface-700" :aria-labelledby="basesHeadingId">
+      <h3 :id="basesHeadingId" class="text-lg font-semibold">U.S. military bases</h3>
+      <p class="mt-1 text-sm text-muted-color">
+        {{ countryBases.length === 1 ? '1 base' : `${countryBases.length} bases` }} listed by the Congressional Research Service
+        (2024). Other lists, which also count smaller sites, can be longer.
+      </p>
+      <ul class="mt-2 divide-y divide-surface-200 dark:divide-surface-700">
+        <li v-for="base in countryBases" :key="base.id" class="flex items-center justify-between gap-3 py-2">
+          <span>
+            <span class="block">{{ base.name }}</span>
+            <span class="block text-xs text-muted-color">{{ CATEGORY_LABELS[base.category] }}</span>
+          </span>
+          <Button
+            v-if="base.location"
+            label="Show on map"
+            :aria-label="`Show on map: ${base.name}`"
+            icon="pi pi-map-marker"
+            size="small"
+            text
+            class="shrink-0"
+            @click="showOnMap(base.id)"
+          />
+          <span v-else class="shrink-0 text-xs text-muted-color">Location not mapped</span>
+        </li>
+      </ul>
+    </section>
   </Drawer>
 </template>
 
@@ -58,7 +85,10 @@ import { useAtlasStore } from '@/stores/atlas'
 import { countryName } from '@/data/countries'
 import type { InterventionDocument } from '@/data/types'
 import InterventionCard from './InterventionCard.vue'
+import { CATEGORY_LABELS, basesForCountry } from '@/data/bases'
+import { useMapLayers } from '@/composables/useMapLayers'
 import { COUNTRY_DRAWER_TITLE_ID, focusCountrySearch } from '@/a11y'
+import { countryPanelWidth } from '@/layout'
 
 /** Labels the panel, and is where focus goes when a country is picked from the search box. */
 const headingId = COUNTRY_DRAWER_TITLE_ID
@@ -71,11 +101,23 @@ const docs = ref<InterventionDocument[]>([])
 const name = computed(() => (props.code ? countryName(props.code) : ''))
 const state = computed(() => (props.code ? (store.status.get(props.code) ?? 'loading') : 'idle'))
 
+const basesHeadingId = `${headingId}-bases`
+const { selectPoint } = useMapLayers()
+
+async function showOnMap(id: string) {
+  await selectPoint('bases', id, { focus: true })
+  // On phones this panel covers the whole map, so close it to show the base. The URL keeps the base selected.
+  if (countryPanelWidth() === 0) emit('close')
+}
+const countryBases = computed(() => (props.code ? basesForCountry(store.bases, props.code) : []))
+
 watch(
   () => props.code,
   async (code) => {
     docs.value = []
     if (!code) return
+    // Loads the small bases chunk once; a failure just leaves the section out.
+    store.ensureBases().catch(() => {})
     try {
       const loaded = await store.ensureCountry(code)
       if (code === props.code) docs.value = loaded

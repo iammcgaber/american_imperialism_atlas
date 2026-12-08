@@ -19,7 +19,7 @@
               {{ source.title }}
             </a>
             <span v-else>{{ source.title }}</span>
-            <span class="text-muted-color">{{ details(source) }}</span>
+            <span class="text-muted-color">{{ sourceDetails(source) }}</span>
           </span>
         </li>
       </ol>
@@ -30,6 +30,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { renderCitedBody } from '@/data/citations'
+import { formatNames, sourceDetails } from '@/data/source-format'
 import type { Source } from '@/data/types'
 
 const props = defineProps<{ body: string; sources: Source[]; idPrefix: string }>()
@@ -38,18 +39,5 @@ const rendered = computed(() => renderCitedBody(props.body, props.sources))
 
 function titleOf(id: string): string {
   return props.sources.find((source) => source.id === id)?.title ?? id
-}
-
-/** "Owen, Taylor" -> "Taylor Owen", joined with commas and "and". */
-function formatNames(names: string[]): string {
-  const display = names.map((name) => name.split(',').map((part) => part.trim()).reverse().join(' '))
-  return display.length > 1 ? `${display.slice(0, -1).join(', ')} and ${display.at(-1)}` : display[0]!
-}
-
-function details(source: Source): string {
-  const parts = [source.container, source.publisher, source.date?.slice(0, 4)].filter(
-    (part, index, all) => part && all.indexOf(part) === index,
-  )
-  return parts.length ? `. ${parts.join(', ')}.` : '.'
 }
 </script>

@@ -54,6 +54,7 @@ Recommended editor setup: VS Code with the Vue (Official) extension (`.vscode/ex
 ```
 content/interventions/*.md   One Markdown file per intervention (YAML frontmatter + body)
 content/quiz/*.md            One Markdown file per quiz question (choices + cited explanation)
+content/bases/*.md           One Markdown file per U.S. military base abroad (the map's bases layer)
 build/content-plugin.ts      Vite plugin: parses frontmatter at build time, builds the index
 public/geo/                  Country boundaries (Natural Earth), fetched at runtime
 src/data/content.ts          The only module that reads content: index, per-country loading
@@ -62,6 +63,9 @@ src/router/index.ts          Routes and URL rules
 src/components/AtlasMap.vue  Leaflet choropleth, emits the clicked country
 src/components/CountryDrawer.vue  Drawer with a Timeline of the country's interventions
 src/components/CountrySelect.vue  Searchable, keyboard-accessible country picker
+src/components/BaseDetail.vue     Details of a base picked on the map
+src/data/map-layers.ts       Optional point layers (bases), switched on in the map key
+src/composables/useMapLayers.ts  Which layers are on and which point is open, kept in the URL
 src/views/QuizView.vue       /quiz: multiple choice questions, nothing stored between visits
 ```
 
@@ -87,6 +91,10 @@ src/views/QuizView.vue       /quiz: multiple choice questions, nothing stored be
   marker at Natural Earth's label point instead (`public/geo/small-countries.json`). Markers that crowd
   together merge into a numbered cluster ([Leaflet.markercluster](https://github.com/Leaflet/Leaflet.markercluster));
   clicking a cluster zooms in, and clicking a marker opens the country like clicking its shape.
+- **Optional layers.** The map key's "Layers" group switches on extra point layers. Each layer is listed in
+  `src/data/map-layers.ts`, loads its data the first time it is shown, and clusters its own markers. The URL keeps
+  which layers are on (`?layers=bases`) and which point is open (`&point=bases:kadena-air-base`), and both carry over
+  when moving between countries.
 
 ## Content
 
@@ -102,6 +110,10 @@ than two sources or no primary source, or it embeds images or long quotations.
 
 Quiz questions in `content/quiz/` follow the same sourcing rules: the explanation shown after a reader
 answers must cite every paragraph. See "Adding a quiz question" in [CONTRIBUTING.md](CONTRIBUTING.md).
+
+U.S. military bases abroad are in `content/bases/`, one file per base, starting with the Congressional Research
+Service's 2024 list. [docs/bases.md](docs/bases.md) explains the sources, how locations are chosen and how to add a
+base.
 
 ## Deploying (DigitalOcean App Platform)
 

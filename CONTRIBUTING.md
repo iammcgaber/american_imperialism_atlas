@@ -82,6 +82,11 @@ The explanation shown after answering. Every paragraph cites [@obama-2016-laos].
   don't write choices like "All of the above" that depend on their position.
 - `pnpm content:check` validates questions too, including that `related` ids exist.
 
+## Adding a military base
+
+Bases for the map's bases layer are in `content/bases/`, one file per base. See [docs/bases.md](docs/bases.md) for
+the fields, the one-source rule and how to choose a location.
+
 ## Licensing
 
 By contributing you agree that your writing in `content/` is licensed under CC BY-SA 4.0 and your code under MIT, and

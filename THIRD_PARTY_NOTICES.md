@@ -29,6 +29,27 @@ added are in [LICENSING.md](LICENSING.md).
   smaller than 15,000 km² there, and for each keeps the ISO codes, the name and Natural Earth's label point
   (`LABEL_X`/`LABEL_Y`, rounded to three decimals). No boundaries from this file are included.
 
+### Congressional Research Service: list of U.S. overseas bases
+
+- **Files:** `content/bases/*.md` (the base names, host countries, categories and table row numbers)
+- **Source:** Luke A. Nicastro and Andrew Tilghman, [*U.S. Overseas Basing: Background and Issues for
+  Congress*](https://www.congress.gov/crs-product/R48123), CRS Report R48123, July 10, 2024, appendix B, table B-1.
+- **License:** Public domain. CRS reports are works of the U.S. government and are not subject to copyright in the
+  United States, as the report itself states.
+- **Changes:** One file per row. Host countries converted to ISO 3166-1 alpha-2 codes. CRS's "Persistent U.S. Military
+  Presence?" column became `category` (`persistent` or `other`). Names that wrap across lines in the PDF are
+  written out in full, and "Camp Melchor Dela", as the table prints it, is given its full name, Camp Melchor Dela Cruz.
+
+### Wikidata: base coordinates
+
+- **Files:** the `location` of each file in `content/bases/`
+- **Source:** [Wikidata](https://www.wikidata.org/), coordinate location (P625) of the item named in each file's
+  `location.wikidata`, retrieved 2026-12-08.
+- **License:** [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). Attribution is not required; the map
+  credits Wikidata anyway.
+- **Changes:** Coordinates rounded to four decimals. Where Wikidata has no item for a base, the marker uses a nearby
+  town, port or airport, and the file says so in `location_note`.
+
 ## Libraries shipped in the built site
 
 These are installed from npm (not vendored) and bundled into `dist/` at build time.
