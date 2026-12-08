@@ -27,6 +27,8 @@ declare module 'vue' {
     RouterView: typeof import('vue-router')['RouterView']
     Select: typeof import('primevue/select')['default']
     Skeleton: typeof import('primevue/skeleton')['default']
+    StrikeDetail: typeof import('./src/components/StrikeDetail.vue')['default']
+    StrikesControls: typeof import('./src/components/StrikesControls.vue')['default']
     Tag: typeof import('primevue/tag')['default']
     Timeline: typeof import('primevue/timeline')['default']
     ToggleSwitch: typeof import('primevue/toggleswitch')['default']

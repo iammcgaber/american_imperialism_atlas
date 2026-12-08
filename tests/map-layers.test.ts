@@ -27,3 +27,10 @@ describe('map layer URL state', () => {
     expect(mapQuery({ other: '1' })).toEqual({})
   })
 })
+
+describe('strikes layer registration', () => {
+  it('accepts strike ids as points', () => {
+    expect(parseLayers('bases,strikes')).toEqual(['bases', 'strikes'])
+    expect(parsePoint('strikes:SO-20181025-0urtwyk')).toEqual({ layer: 'strikes', id: 'SO-20181025-0urtwyk' })
+  })
+})

@@ -5,7 +5,7 @@
  * To add a layer, add an entry here, render its markers in AtlasMap.vue in their own cluster group,
  * and add a detail component for its points (see `pointDetail` in AtlasMap.vue).
  */
-import type { Component } from 'vue'
+import { defineAsyncComponent, type Component } from 'vue'
 
 export interface MapLayer {
   /** Used in the URL: `?layers=<id>` and `?point=<id>:<item id>`. Lowercase letters only. */
@@ -19,6 +19,13 @@ export interface MapLayer {
   controls?: Component
 }
 
-export const MAP_LAYERS: readonly MapLayer[] = [{ id: 'bases', label: 'U.S. military bases' }]
+export const MAP_LAYERS: readonly MapLayer[] = [
+  { id: 'bases', label: 'U.S. military bases' },
+  {
+    id: 'strikes',
+    label: 'U.S. drone and air strikes',
+    controls: defineAsyncComponent(() => import('@/components/StrikesControls.vue')),
+  },
+]
 
 export const LAYER_IDS = new Set(MAP_LAYERS.map((layer) => layer.id))

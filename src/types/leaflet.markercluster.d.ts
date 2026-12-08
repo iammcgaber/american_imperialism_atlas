@@ -20,6 +20,8 @@ export interface MarkerClusterGroupOptions<M extends L.Layer = L.Marker> extends
   clusterPane?: string
   spiderfyOnEveryZoom?: boolean
   spiderfyOnMaxZoom?: boolean
+  /** Opacity of a cluster while its markers are fanned out (default 0.3). */
+  spiderfiedClusterOpacity?: number
   showCoverageOnHover?: boolean
   zoomToBoundsOnClick?: boolean
   singleMarkerMode?: boolean

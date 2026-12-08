@@ -11,8 +11,8 @@
 
     <!-- Details of a point picked on an optional layer, such as a base. Sits clear of the zoom buttons. -->
     <section
-      v-if="pointBase"
-      class="absolute top-3 left-14 z-[1000] max-h-[calc(100%-7rem)] w-[min(22rem,calc(100%-4.5rem))] overflow-y-auto rounded-md border border-surface-200 bg-surface-0 p-4 pr-10 shadow-md dark:border-surface-700 dark:bg-surface-900"
+      v-if="pointBase || pointStrike"
+      class="absolute top-3 left-14 z-[1001] max-h-[calc(100%-7rem)] w-[min(22rem,calc(100%-4.5rem))] overflow-y-auto rounded-md border border-surface-200 bg-surface-0 p-4 pr-10 shadow-md dark:border-surface-700 dark:bg-surface-900"
       :aria-labelledby="pointHeadingId"
       @keydown.esc="closePoint"
     >
@@ -22,11 +22,18 @@
         rounded
         severity="secondary"
         size="small"
-        aria-label="Close base details"
+        :aria-label="pointBase ? 'Close base details' : 'Close strike details'"
         class="absolute! top-2 right-2"
         @click="closePoint"
       />
-      <BaseDetail :base="pointBase" :heading-id="pointHeadingId" />
+      <BaseDetail v-if="pointBase" :base="pointBase" :heading-id="pointHeadingId" />
+      <StrikeDetail
+        v-else-if="pointStrike && strikeData"
+        :strike="pointStrike"
+        :pages="strikeData.pages"
+        :retrieved="strikeData.retrieved"
+        :heading-id="pointHeadingId"
+      />
     </section>
 
     <div class="absolute bottom-6 left-3 z-[1000] flex flex-col items-start gap-2">
@@ -109,6 +116,10 @@ import L from 'leaflet'
 import { MarkerClusterGroup, type ClusterEvent, type MarkerCluster } from 'leaflet.markercluster'
 import { countryPanelWidth } from '@/layout'
 import BaseDetail from './BaseDetail.vue'
+import StrikeDetail from './StrikeDetail.vue'
+import { STRIKES_ATTRIBUTION, strikeClusterIconFor, strikeIconFor, strikeLabel } from './map/strikesLayer'
+import { useStrikes } from '@/composables/useStrikes'
+import { countStrikes, type Strike } from '@/data/strikes'
 import { CATEGORY_LABELS } from '@/data/bases'
 import { countryName } from '@/data/countries'
 import { MAP_LAYERS } from '@/data/map-layers'
@@ -455,12 +466,132 @@ watch(pointBase, async (base, previous) => {
 })
 
 function closePoint() {
-  const marker = pointBase.value ? baseMarkers.get(pointBase.value.id) : undefined
-  selectPoint('bases', null)
+  const fromBase = pointBase.value ? baseMarkers.get(pointBase.value.id) : undefined
+  const fromStrike = pointStrike.value ? strikeMarkers.get(pointStrike.value.id) : undefined
+  const group = fromBase ? baseGroup : strikeGroup
+  const marker = fromBase ?? fromStrike
+  selectPoint(fromBase ? 'bases' : 'strikes', null)
   // Back to the marker if it is on screen, otherwise to the map.
-  const target = marker && baseGroup?.getVisibleParent(marker) === marker ? marker.getElement() : mapEl.value
+  const target = marker && group?.getVisibleParent(marker) === marker ? marker.getElement() : mapEl.value
   nextTick(() => target?.focus())
 }
+
+/* ---------- U.S. drone and air strikes layer ---------- */
+
+const { data: strikeData, visible: visibleStrikes, ensure: ensureStrikes, attempt: strikesAttempt } = useStrikes()
+
+let strikeGroup: MarkerClusterGroup | undefined
+const strikeMarkers = new Map<string, L.Marker>()
+const strikeByMarker = new Map<L.Layer, Strike>()
+
+const pointStrike = computed(() => {
+  if (point.value?.layer !== 'strikes' || !strikeData.value) return null
+  return strikeData.value.strikes.find((s) => s.id === point.value!.id) ?? null
+})
+
+function clusterHasSelectedStrike(cluster: MarkerCluster) {
+  const id = pointStrike.value?.id
+  return !!id && cluster.getAllChildMarkers().some((m) => strikeByMarker.get(m)?.id === id)
+}
+
+function clusterStrikeCount(cluster: MarkerCluster) {
+  return countStrikes(cluster.getAllChildMarkers().flatMap((m) => strikeByMarker.get(m) ?? []))
+}
+
+function buildStrikes(strikes: Strike[]) {
+  if (!map || strikeGroup) return
+  strikeGroup = new MarkerClusterGroup({
+    iconCreateFunction: (cluster) => strikeClusterIconFor(clusterStrikeCount(cluster), clusterHasSelectedStrike(cluster)),
+    clusterLabel: (cluster) => `${clusterStrikeCount(cluster)} reported U.S. strikes. Zoom in to see them.`,
+    maxClusterRadius: 40,
+    showCoverageOnHover: false,
+    // Many strikes share a village's coordinates; they fan out at the closest zoom.
+    spiderfyOnMaxZoom: true,
+    // Keep a fanned-out cluster's count readable (the default fades it below contrast minimums).
+    spiderfiedClusterOpacity: 0.9,
+    chunkedLoading: true,
+  })
+  for (const strike of strikes) {
+    const label = strikeLabel(strike)
+    const marker = L.marker([strike.lat, strike.lng], {
+      icon: strikeIconFor(strike, false),
+      title: label,
+      alt: label,
+      riseOnHover: true,
+    })
+    marker.on('click', () => openStrike(strike.id))
+    marker.on('keypress', (event) => isActivationKey(event) && openStrike(strike.id))
+    strikeMarkers.set(strike.id, marker)
+    strikeByMarker.set(marker, strike)
+  }
+  // Space only: markercluster already handles Enter (78 Sirte strikes share one point and need the fan).
+  strikeGroup.on('clusterkeypress', (event) => strikeGroup && openClusterOnSpace(strikeGroup, event))
+}
+
+/** Puts the strikes in the chosen years on the map. */
+function showVisibleStrikes() {
+  if (!strikeGroup) return
+  strikeGroup.clearLayers()
+  strikeGroup.addLayers(visibleStrikes.value.flatMap((s) => strikeMarkers.get(s.id) ?? []))
+}
+
+/** Shows or hides the layer, loading the strikes the first time it is shown. */
+async function syncStrikesLayer() {
+  if (!map || !mapReady.value) return
+  if (!isOn('strikes')) {
+    if (strikeGroup && map.hasLayer(strikeGroup)) {
+      map.removeLayer(strikeGroup)
+      map.attributionControl.removeAttribution(STRIKES_ATTRIBUTION)
+    }
+    return
+  }
+  try {
+    const data = await ensureStrikes()
+    if (!map || !isOn('strikes')) return
+    buildStrikes(data.strikes)
+    if (strikeGroup && !map.hasLayer(strikeGroup)) {
+      showVisibleStrikes()
+      strikeGroup.addTo(map)
+      map.attributionControl.addAttribution(STRIKES_ATTRIBUTION)
+    }
+    showPointStrike()
+  } catch {
+    // The key shows the error; switching the layer off and on again retries.
+  }
+}
+
+watch([mapReady, () => isOn('strikes'), strikesAttempt], syncStrikesLayer)
+watch(visibleStrikes, () => {
+  if (strikeGroup && map?.hasLayer(strikeGroup)) showVisibleStrikes()
+})
+
+function openStrike(id: string) {
+  if (pointStrike.value?.id === id) document.getElementById(pointHeadingId)?.focus()
+  else selectPoint('strikes', id, { focus: true })
+}
+
+/** Brings the selected strike into view, opening its cluster if needed. */
+function showPointStrike() {
+  const strike = pointStrike.value
+  const marker = strike ? strikeMarkers.get(strike.id) : undefined
+  if (!map || !strikeGroup || !marker || !map.hasLayer(strikeGroup) || !strikeGroup.hasLayer(marker)) return
+  const visible = strikeGroup.getVisibleParent(marker) === marker && map.getBounds().contains(marker.getLatLng())
+  if (!visible) strikeGroup.zoomToShowLayer(marker)
+}
+
+watch(pointStrike, async (strike, previous) => {
+  for (const changed of [strike, previous]) {
+    const marker = changed ? strikeMarkers.get(changed.id) : undefined
+    if (changed && marker) marker.setIcon(strikeIconFor(changed, changed.id === strike?.id))
+  }
+  strikeGroup?.refreshClusters()
+  showPointStrike()
+  if (strike && pointFocusRequested.value) {
+    pointFocusRequested.value = false
+    await nextTick()
+    document.getElementById(pointHeadingId)?.focus()
+  }
+})
 
 onMounted(async () => {
   map = L.map(mapEl.value!, {
@@ -560,6 +691,9 @@ onBeforeUnmount(() => {
   baseGroup = undefined
   baseMarkers.clear()
   baseByMarker.clear()
+  strikeGroup = undefined
+  strikeMarkers.clear()
+  strikeByMarker.clear()
 })
 </script>
 
@@ -670,6 +804,55 @@ onBeforeUnmount(() => {
 .atlas-base-cluster:hover span,
 .atlas-base-cluster:focus-visible span,
 .atlas-base-cluster--selected span {
+  box-shadow: 0 0 0 2.5px #0f172a, 0 1px 3px rgb(0 0 0 / 0.25);
+}
+/* Strike markers: translucent violet circles sized by reported deaths, so overlaps stay visible. */
+.atlas-strike {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.atlas-strike span {
+  display: block;
+  border-radius: 9999px;
+  background: rgb(109 40 217 / 0.55);
+  border: 1.5px solid #4c1d95;
+  box-shadow: 0 0 0 1px rgb(255 255 255 / 0.8);
+}
+.atlas-strike:hover span,
+.atlas-strike:focus-visible span {
+  box-shadow: 0 0 0 1px #ffffff, 0 0 0 3px #0f172a;
+}
+.atlas-strike--selected span {
+  background: rgb(109 40 217 / 0.85);
+  box-shadow: 0 0 0 1.5px #ffffff, 0 0 0 4px #0f172a;
+}
+.atlas-strike--legend {
+  display: inline-flex;
+  width: 20px;
+}
+.atlas-strike--legend span {
+  width: 12px;
+  height: 12px;
+}
+.atlas-strike-cluster span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  border-radius: 9999px;
+  background: #6d28d9;
+  color: #ffffff;
+  border: 2px solid #ffffff;
+  box-shadow: 0 0 0 1px rgb(15 23 42 / 0.45), 0 1px 3px rgb(0 0 0 / 0.25);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1;
+}
+.atlas-strike-cluster:hover span,
+.atlas-strike-cluster:focus-visible span,
+.atlas-strike-cluster--selected span {
   box-shadow: 0 0 0 2.5px #0f172a, 0 1px 3px rgb(0 0 0 / 0.25);
 }
 </style>
