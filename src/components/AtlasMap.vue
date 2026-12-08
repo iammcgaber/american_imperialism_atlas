@@ -524,11 +524,8 @@ function buildStrikes(strikes: Strike[]) {
     strikeMarkers.set(strike.id, marker)
     strikeByMarker.set(marker, strike)
   }
-  // markercluster already opens a cluster on Enter; handling Enter here too would fan a cluster
-  // out and straight back in at the closest zoom (78 Sirte strikes share one point). Add Space.
-  strikeGroup.on('clusterkeypress', (event) => {
-    if ((event as L.LeafletKeyboardEvent).originalEvent?.key === ' ') openCluster((event as ClusterEvent).layer)
-  })
+  // Space only: markercluster already handles Enter (78 Sirte strikes share one point and need the fan).
+  strikeGroup.on('clusterkeypress', (event) => strikeGroup && openClusterOnSpace(strikeGroup, event))
 }
 
 /** Puts the strikes in the chosen years on the map. */
