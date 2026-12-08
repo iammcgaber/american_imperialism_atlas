@@ -55,8 +55,9 @@ location_note: '...'     # required unless precision is site; say what the marke
 - Leave `location` out when no source gives the location, and explain why in `location_note`. The base then appears
   in its country's list as "Location not mapped" but not on the map. One base is like this now: Command Post Tango in
   South Korea.
-- Follow the country CRS gives when two places share a name. King Faisal Air Base is listed under Saudi Arabia, so it
-  is placed at Tabuk, home of the Royal Saudi Air Force base of that name, and not at the Jordanian base at al-Jafr.
+- Follow the country CRS gives unless a source shows it is wrong, and then explain the change in the base's text
+  with that source. King Faisal Air Base is the one case: CRS lists it under Saudi Arabia, but it is placed at the
+  base of that name near al-Jafr, Jordan, where U.S. forces were reported in 2016.
 
 ## Adding or changing a base
 
