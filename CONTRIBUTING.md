@@ -10,7 +10,9 @@ trustworthy, so every contribution follows three rules:
 ## Adding or editing an entry
 
 1. Pick an event. One file covers one intervention, which may involve several countries. Check
-   `content/interventions/` first so you extend an existing entry instead of duplicating it.
+   `content/interventions/` first so you extend an existing entry instead of duplicating it. Events inside today's
+   United States are in scope when the U.S. government acted against peoples it dealt with as sovereign nations, such
+   as the forced removal of Native nations; use the country code `US` for them.
 2. Copy [docs/entry-template.md](docs/entry-template.md) to `content/interventions/<id>.md`. Name it
    `<country>-<year>-<event>` in lowercase kebab-case, for example `guatemala-1954-coup`. The `id` in the file must
    match the file name, and it becomes part of the entry's URL, so don't rename published entries.
@@ -40,7 +42,7 @@ claim against the cited pages and updated `last_reviewed`.
 | `title`         | yes | Up to 120 characters |
 | `countries`     | yes | ISO 3166-1 alpha-2 codes, uppercase, e.g. `[IR]` |
 | `start`, `end`  | `start` | `YYYY`, `YYYY-MM` or `YYYY-MM-DD`; `end` may not precede `start` |
-| `types`         | yes | One or more of: annexation, assassination-plot, bombing, coup, covert-operation, diplomatic-support, economic-pressure, election-interference, invasion, military-aid, occupation, raid, sanctions, war |
+| `types`         | yes | One or more of: annexation, assassination-plot, bombing, coup, covert-operation, diplomatic-support, economic-pressure, election-interference, forced-removal, invasion, military-aid, occupation, raid, sanctions, war |
 | `summary`       | yes | 20 to 400 characters, plain text |
 | `sources`       | yes | At least two, at least one `kind: primary` |
 | `videos`        | no  | Links to videos on their hosting platform: `title`, `url`, `creator`, `platform`, optional `date`, `note` |

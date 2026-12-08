@@ -44,6 +44,7 @@ export const INTERVENTION_TYPES = [
   'diplomatic-support',
   'economic-pressure',
   'election-interference',
+  'forced-removal',
   'invasion',
   'military-aid',
   'occupation',
