@@ -5,6 +5,7 @@
  *   build time, so the browser never ships a YAML parser. The app lazy-loads these per country.
  * - `virtual:atlas-index` is a small build-time index (id, title, countries, dates, types) of
  *   every intervention, so the map can shade countries without loading every file.
+ * - `content/bases/*.md` load the same way, all in one lazy chunk when the bases layer is first shown.
  * - Every file's `id` must equal its file name; a missing, mismatched or duplicate id fails the
  *   build (and shows the error overlay in dev). So does any `url`/`*_url` that isn't http(s).
  *
@@ -21,6 +22,7 @@ const RESOLVED_ID = '\0' + VIRTUAL_ID
 
 export function contentPlugin(contentDir = resolve(import.meta.dirname, '../content')): Plugin {
   const interventionsDir = join(contentDir, 'interventions')
+  const basesDir = join(contentDir, 'bases')
   const isContent = (id: string) => id.startsWith(contentDir) && id.endsWith('.md')
 
   return {
@@ -45,7 +47,7 @@ export function contentPlugin(contentDir = resolve(import.meta.dirname, '../cont
       const path = id.split('?')[0]!
       if (!isContent(path)) return
       const { data, body } = parseFrontmatter(code)
-      if (path.startsWith(interventionsDir)) checkId(basename(path), data)
+      if (path.startsWith(interventionsDir) || path.startsWith(basesDir)) checkId(basename(path), data)
       checkUrls(basename(path), data)
       return { code: `export default ${JSON.stringify({ ...data, body })}`, map: null }
     },

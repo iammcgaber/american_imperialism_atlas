@@ -1,7 +1,8 @@
 import { defineStore } from 'pinia'
 import { computed, ref, shallowReactive } from 'vue'
 import { countByCountry, interventionIndex, loadCountry } from '@/data/content'
-import type { InterventionDocument } from '@/data/types'
+import { loadBases } from '@/data/bases'
+import type { InterventionDocument, MilitaryBase } from '@/data/types'
 
 type LoadState = 'idle' | 'loading' | 'loaded' | 'error'
 
@@ -31,5 +32,23 @@ export const useAtlasStore = defineStore('atlas', () => {
     }
   }
 
-  return { index, countsByCountry, details, status, lastError, ensureCountry }
+  /** Every base, loaded on first use (the bases layer or a country's base list). */
+  const bases = ref<MilitaryBase[]>([])
+  const basesStatus = ref<LoadState>('idle')
+
+  async function ensureBases(): Promise<MilitaryBase[]> {
+    if (basesStatus.value === 'loaded') return bases.value
+    basesStatus.value = 'loading'
+    try {
+      bases.value = await loadBases()
+      basesStatus.value = 'loaded'
+    } catch (error) {
+      basesStatus.value = 'error'
+      lastError.value = error instanceof Error ? error.message : String(error)
+      throw error
+    }
+    return bases.value
+  }
+
+  return { index, countsByCountry, details, status, lastError, ensureCountry, bases, basesStatus, ensureBases }
 })

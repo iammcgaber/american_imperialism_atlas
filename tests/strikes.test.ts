@@ -92,10 +92,24 @@ describe('StrikeDetail', () => {
   it('shows the counts and cites New America', async () => {
     const { mount } = await import('@vue/test-utils')
     const { default: StrikeDetail } = await import('@/components/StrikeDetail.vue')
+    const { createMemoryHistory, createRouter } = await import('vue-router')
+    const router = createRouter({
+      history: createMemoryHistory(),
+      routes: [
+        { path: '/', name: 'home', component: { template: '<div />' } },
+        { path: '/country/:code', name: 'country', component: { template: '<div />' } },
+      ],
+    })
+    await router.push('/?layers=strikes')
     const somalia = data.strikes.find((s) => s.country === 'SO' && s.killed && s.killed[1] > 0)!
-    const wrapper = mount(StrikeDetail, { props: { strike: somalia, pages: data.pages, retrieved: data.retrieved } })
-    expect(wrapper.text()).toContain('Somalia')
+    const wrapper = mount(StrikeDetail, {
+      props: { strike: somalia, pages: data.pages, retrieved: data.retrieved, headingId: 'h' },
+      global: { plugins: [router] },
+    })
+    expect(wrapper.get('h2').attributes('id')).toBe('h')
     expect(wrapper.text()).toContain('Reported killed')
-    expect(wrapper.find('a').attributes('href')).toBe(data.pages.SO)
+    const links = wrapper.findAll('a').map((a) => a.attributes('href'))
+    expect(links).toContain('/country/SO?layers=strikes')
+    expect(links).toContain(data.pages.SO)
   })
 })

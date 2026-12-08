@@ -242,3 +242,80 @@ export type QuizQuestionFrontmatter = z.infer<typeof quizQuestionFrontmatterSche
 export interface QuizQuestion extends QuizQuestionFrontmatter {
   body: string
 }
+
+/**
+ * A U.S. military base abroad, one Markdown file per base in `content/bases/<id>.md`. The map's
+ * bases layer reads the frontmatter. A body is optional; when present it follows the same citation
+ * rules as an entry, except that a source may support only the frontmatter and go uncited.
+ *
+ * See docs/bases.md for where the list comes from and how locations are chosen.
+ */
+export const BASE_CATEGORIES = ['persistent', 'other'] as const
+export type BaseCategory = (typeof BASE_CATEGORIES)[number]
+
+export const baseLocationSchema = z
+  .object({
+    lat: z.number().min(-90).max(90),
+    lon: z.number().min(-180).max(180),
+    /** `site`: the base itself. `approximate`: a nearby town, port or airport; say which in `location_note`. */
+    precision: z.enum(['site', 'approximate']),
+    /** The Wikidata item the coordinates come from (CC0), e.g. `Q608289`. */
+    wikidata: z.string().regex(/^Q\d+$/, 'A Wikidata item id such as Q608289'),
+  })
+  .strict()
+
+export const baseFrontmatterSchema = z
+  .object({
+    /** Must equal the file name without `.md`. */
+    id: slugSchema,
+    name: z.string().min(1).max(120),
+    other_names: z.array(z.string().min(1)).default([]),
+    /** Host country or territory, ISO 3166-1 alpha-2. */
+    country: countryCodeSchema,
+    /**
+     * `persistent`: used by the U.S. military for at least 15 years, with some U.S. operational
+     * control. `other`: newer or host-run sites with a lasting U.S. presence or access. These are
+     * the Congressional Research Service's categories (report R48123).
+     */
+    category: z.enum(BASE_CATEGORIES),
+    /** Leave out when no source gives the location; then explain in `location_note`. */
+    location: baseLocationSchema.optional(),
+    location_note: z.string().min(1).max(300).optional(),
+    /** For historical bases and the time slider. Leave out when no source gives the date. */
+    opened: partialDateSchema.optional(),
+    closed: partialDateSchema.optional(),
+    /** Ids of intervention entries this base is tied to. */
+    related: z.array(slugSchema).default([]),
+    sources: z.array(sourceSchema).min(1, 'Every base needs at least one source'),
+    status: z.enum(['draft', 'reviewed']),
+    last_reviewed: isoDateSchema,
+  })
+  .strict()
+  .superRefine((base, ctx) => {
+    if (base.location?.precision !== 'site' && !base.location_note) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['location_note'],
+        message: base.location
+          ? 'Say what an approximate location marks (a town, port or airport)'
+          : 'Say why the base has no location',
+      })
+    }
+    if (base.opened && base.closed && dateBound(base.closed, 'latest') < dateBound(base.opened, 'earliest')) {
+      ctx.addIssue({ code: 'custom', path: ['closed'], message: 'closed is before opened' })
+    }
+    const seen = new Set<string>()
+    base.sources.forEach((source, index) => {
+      if (seen.has(source.id)) {
+        ctx.addIssue({ code: 'custom', path: ['sources', index, 'id'], message: `Duplicate source id "${source.id}"` })
+      }
+      seen.add(source.id)
+    })
+  })
+
+export type BaseFrontmatter = z.infer<typeof baseFrontmatterSchema>
+
+/** A parsed base: validated frontmatter plus the optional Markdown body. */
+export interface MilitaryBase extends BaseFrontmatter {
+  body: string
+}

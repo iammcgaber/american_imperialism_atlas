@@ -13,6 +13,7 @@ declare module 'vue' {
   export interface GlobalComponents {
     AppLogo: typeof import('./src/components/AppLogo.vue')['default']
     AtlasMap: typeof import('./src/components/AtlasMap.vue')['default']
+    BaseDetail: typeof import('./src/components/BaseDetail.vue')['default']
     Button: typeof import('primevue/button')['default']
     CitedExplanation: typeof import('./src/components/CitedExplanation.vue')['default']
     CountryDrawer: typeof import('./src/components/CountryDrawer.vue')['default']
@@ -27,7 +28,9 @@ declare module 'vue' {
     Select: typeof import('primevue/select')['default']
     Skeleton: typeof import('primevue/skeleton')['default']
     StrikeDetail: typeof import('./src/components/StrikeDetail.vue')['default']
+    StrikesControls: typeof import('./src/components/StrikesControls.vue')['default']
     Tag: typeof import('primevue/tag')['default']
     Timeline: typeof import('primevue/timeline')['default']
+    ToggleSwitch: typeof import('primevue/toggleswitch')['default']
   }
 }

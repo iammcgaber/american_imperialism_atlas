@@ -11,6 +11,7 @@ export class MarkerCluster<M extends L.Layer = L.Marker> extends L.Marker {
   getAllChildMarkers(): M[]
   getBounds(): L.LatLngBounds
   zoomToBounds(options?: L.FitBoundsOptions): void
+  spiderfy(): void
 }
 
 export interface MarkerClusterGroupOptions<M extends L.Layer = L.Marker> extends L.LayerOptions {
@@ -20,6 +21,8 @@ export interface MarkerClusterGroupOptions<M extends L.Layer = L.Marker> extends
   clusterPane?: string
   spiderfyOnEveryZoom?: boolean
   spiderfyOnMaxZoom?: boolean
+  /** Opacity of a cluster while its markers are fanned out (default 0.3). */
+  spiderfiedClusterOpacity?: number
   showCoverageOnHover?: boolean
   zoomToBoundsOnClick?: boolean
   singleMarkerMode?: boolean
