@@ -40,10 +40,22 @@ sources:
     date: 1977-03-08
     url: https://history.state.gov/historicaldocuments/frus1977-80v17p3/d149
     accessed: 2026-12-10
+  - id: swartz-2021
+    type: report
+    kind: secondary
+    title: 'Evolution of U.S. Navy Roles in NATO: Always an Important Part of a Larger Whole'
+    authors: ['Swartz, Peter M.']
+    container: CNA Historical Paper Series
+    publisher: CNA
+    date: 2021-08
+    url: https://www.cna.org/reports/2021/08/Evolution-of-US-Navy-Roles-in-NATO-Always-an-Important-Part-of-a-Larger-Whole.pdf
+    accessed: 2026-12-10
+    pages: '71'
+    note: Written in 2004; published in CNA's historical paper series in 2021.
 status: draft
 last_reviewed: 2026-12-10
 ---
 
 The U.S. Navy operated from the French naval air station at Port Lyautey from 1947, and an agreement with France in 1950 extended that use [@frus-1955-57-v18-d193]. When the Air Force left Morocco in December 1963, Navy personnel stayed at Kenitra to run communications facilities, now "under the Moroccan flag" and described as a training mission [@frus-1964-68-v24-d100].
 
-In 1977 the United States told King Hassan II that satellite technology had made its Moroccan naval sites unnecessary, and planned to hand back the Kenitra land and facilities by 30 September 1978 [@frus-1977-80-v17p3-d149].
+In 1977 the United States told King Hassan II that satellite technology had made its Moroccan naval sites unnecessary, and planned to hand back the Kenitra land and facilities by 30 September 1978 [@frus-1977-80-v17p3-d149]. The last U.S. Navy facilities in Morocco closed in 1978 [@swartz-2021, p. 71].

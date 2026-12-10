@@ -75,3 +75,10 @@ test('a historical base is listed and labelled as historical', async ({ page }) 
   await expect(page.getByText('Historical U.S. military base')).toBeVisible()
   await expect(page.locator('.leaflet-marker-icon.atlas-base--historical').first()).toBeVisible()
 })
+
+test('a zoomed-out group of bases says how many are historical', async ({ page }) => {
+  await gotoAndWait(page, '/?layers=bases', '.atlas-base-cluster')
+  const group = page.locator('.atlas-base-cluster--mixed, .atlas-base-cluster--historical').first()
+  await expect(group).toBeVisible()
+  await expect(page.getByRole('button', { name: /U\.S\. bases.*5 historical.*Morocco \(5\)/ })).toHaveCount(1)
+})
