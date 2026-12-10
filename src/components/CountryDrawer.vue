@@ -52,15 +52,21 @@
 
     <section v-if="countryBases.length" class="mt-6 border-t border-surface-200 pt-4 dark:border-surface-700" :aria-labelledby="basesHeadingId">
       <h3 :id="basesHeadingId" class="text-lg font-semibold">U.S. military bases</h3>
-      <p class="mt-1 text-sm text-muted-color">
-        {{ countryBases.length === 1 ? '1 base' : `${countryBases.length} bases` }} listed by the Congressional Research Service
-        (2024). Other lists, which also count smaller sites, can be longer.
+      <p v-if="activeBaseCount" class="mt-1 text-sm text-muted-color">
+        {{ activeBaseCount === 1 ? '1 active base' : `${activeBaseCount} active bases` }} listed by the Congressional Research
+        Service (2024). Other lists, which also count smaller sites, can be longer.
+      </p>
+      <p v-if="activeBaseCount < countryBases.length" class="mt-1 text-sm text-muted-color">
+        {{ countryBases.length - activeBaseCount === 1 ? '1 historical base' : `${countryBases.length - activeBaseCount} historical bases` }}
+        the U.S. military has left.
       </p>
       <ul class="mt-2 divide-y divide-surface-200 dark:divide-surface-700">
         <li v-for="base in countryBases" :key="base.id" class="flex items-center justify-between gap-3 py-2">
           <span>
             <span class="block">{{ base.name }}</span>
-            <span class="block text-xs text-muted-color">{{ CATEGORY_LABELS[base.category] }}</span>
+            <span class="block text-xs text-muted-color">
+              {{ CATEGORY_LABELS[base.category] }}<template v-if="base.closed">, closed {{ formatPartialDate(base.closed) }}</template>
+            </span>
           </span>
           <Button
             v-if="base.location"
@@ -82,10 +88,10 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useAtlasStore } from '@/stores/atlas'
-import { countryName } from '@/data/countries'
+import { countryName, formatPartialDate } from '@/data/countries'
 import type { InterventionDocument } from '@/data/types'
 import InterventionCard from './InterventionCard.vue'
-import { CATEGORY_LABELS, basesForCountry } from '@/data/bases'
+import { CATEGORY_LABELS, basesForCountry, isActive } from '@/data/bases'
 import { useMapLayers } from '@/composables/useMapLayers'
 import { COUNTRY_DRAWER_TITLE_ID, focusCountrySearch } from '@/a11y'
 import { countryPanelWidth } from '@/layout'
@@ -110,6 +116,7 @@ async function showOnMap(id: string) {
   if (countryPanelWidth() === 0) emit('close')
 }
 const countryBases = computed(() => (props.code ? basesForCountry(store.bases, props.code) : []))
+const activeBaseCount = computed(() => countryBases.value.filter(isActive).length)
 
 watch(
   () => props.code,

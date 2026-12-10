@@ -1,6 +1,8 @@
 <template>
   <div>
-    <p class="text-xs font-semibold uppercase tracking-wide text-muted-color">U.S. military base</p>
+    <p class="text-xs font-semibold uppercase tracking-wide text-muted-color">
+      {{ base.category === 'historical' ? 'Historical U.S. military base' : 'U.S. military base' }}
+    </p>
     <h2
       :id="headingId"
       tabindex="-1"

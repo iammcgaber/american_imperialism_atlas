@@ -73,6 +73,7 @@
                   <Button label="Try again" size="small" severity="secondary" @click="syncBasesLayer" />
                 </div>
                 <template v-else>
+                  <p class="font-semibold">Active</p>
                   <p class="flex items-center gap-2">
                     <span class="atlas-base atlas-base--persistent atlas-base--legend" aria-hidden="true"><span /></span>
                     {{ CATEGORY_LABELS.persistent }}
@@ -81,11 +82,19 @@
                     <span class="atlas-base atlas-base--other atlas-base--legend" aria-hidden="true"><span /></span>
                     {{ CATEGORY_LABELS.other }}
                   </p>
+                  <p v-if="historicalBaseCount" class="mt-1 font-semibold">No longer used</p>
+                  <p v-if="historicalBaseCount" class="flex items-center gap-2">
+                    <span class="atlas-base atlas-base--historical atlas-base--legend" aria-hidden="true"><span /></span>
+                    {{ CATEGORY_LABELS.historical }}
+                  </p>
                   <p class="mt-1 text-muted-color">
-                    {{ store.bases.length }} bases listed by the
+                    {{ store.bases.length - historicalBaseCount }} active bases listed by the
                     <a :href="CRS_URL" target="_blank" rel="noopener noreferrer" class="text-primary underline hover:no-underline">Congressional Research Service</a>
                     (2024). Counts that include smaller sites reach about 750
                     (<a :href="VINE_URL" target="_blank" rel="noopener noreferrer" class="text-primary underline hover:no-underline">Vine, 2021</a>).
+                    <template v-if="historicalBaseCount">
+                      {{ historicalBaseCount === 1 ? '1 historical base' : `${historicalBaseCount} historical bases` }}, each with its own sources.
+                    </template>
                   </p>
                 </template>
               </div>
@@ -120,8 +129,8 @@ import StrikeDetail from './StrikeDetail.vue'
 import { STRIKES_ATTRIBUTION, strikeClusterIconFor, strikeIconFor, strikeLabel } from './map/strikesLayer'
 import { useStrikes } from '@/composables/useStrikes'
 import { countStrikes, type Strike } from '@/data/strikes'
-import { CATEGORY_LABELS } from '@/data/bases'
-import { countryName } from '@/data/countries'
+import { CATEGORY_LABELS, isActive } from '@/data/bases'
+import { countryName, formatPartialDate } from '@/data/countries'
 import { MAP_LAYERS } from '@/data/map-layers'
 import { pointFocusRequested, useMapLayers } from '@/composables/useMapLayers'
 import { useAtlasStore } from '@/stores/atlas'
@@ -332,9 +341,14 @@ const pointBase = computed(() =>
   point.value?.layer === 'bases' ? (store.bases.find((base) => base.id === point.value!.id) ?? null) : null,
 )
 
+const historicalBaseCount = computed(() => store.bases.filter((base) => !isActive(base)).length)
+
 function baseLabel(base: MilitaryBase): string {
   const where = base.location?.precision === 'approximate' ? ', approximate location' : ''
-  return `${base.name}, ${countryName(base.country)}. U.S. military base: ${CATEGORY_LABELS[base.category].toLowerCase()}${where}`
+  const kind = isActive(base)
+    ? `U.S. military base: ${CATEGORY_LABELS[base.category].toLowerCase()}`
+    : `Historical U.S. military base${base.closed ? `, closed ${formatPartialDate(base.closed)}` : ''}`
+  return `${base.name}, ${countryName(base.country)}. ${kind}${where}`
 }
 
 function baseIconFor(base: MilitaryBase): L.DivIcon {
@@ -772,6 +786,13 @@ onBeforeUnmount(() => {
 }
 .atlas-base--other span {
   background: #ffffff;
+}
+/* Historical bases: amber diamonds, so they differ from active bases in shape as well as color. */
+.atlas-base--historical span {
+  background: #b45309;
+  border-color: #78350f;
+  border-radius: 1px;
+  transform: rotate(45deg);
 }
 .atlas-base:hover span,
 .atlas-base:focus-visible span {

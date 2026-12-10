@@ -10,7 +10,7 @@ test('the bases layer turns on from the map key and stays on across countries', 
   await page.getByRole('switch', { name: 'U.S. military bases' }).click()
   await expect(page).toHaveURL(/\?layers=bases$/)
   await expect(page.locator('.atlas-base-cluster, .leaflet-marker-icon.atlas-base').first()).toBeVisible()
-  await expect(page.getByText(/128 bases listed by the/)).toBeVisible()
+  await expect(page.getByText(/128 active bases listed by the/)).toBeVisible()
 
   await page.getByRole('combobox', { name: 'Find a country' }).click()
   await page.keyboard.type('Kuwait')
@@ -65,3 +65,13 @@ for (const key of ['Enter', 'Space']) {
     await expect.poll(() => markers.count()).toBeGreaterThan(before)
   })
 }
+
+test('a historical base is listed and labelled as historical', async ({ page }) => {
+  await gotoAndWait(page, '/country/MA', 'role=heading[name="Morocco"]')
+  await expect(page.getByText(/5 historical bases/)).toBeVisible()
+  await page.getByRole('button', { name: 'Show on map: Sidi Slimane Air Base' }).click()
+  await expect(page).toHaveURL(/point=bases(:|%3A)sidi-slimane-air-base/)
+  await expect(page.getByRole('heading', { name: 'Sidi Slimane Air Base' })).toBeVisible()
+  await expect(page.getByText('Historical U.S. military base')).toBeVisible()
+  await expect(page.locator('.leaflet-marker-icon.atlas-base--historical').first()).toBeVisible()
+})
