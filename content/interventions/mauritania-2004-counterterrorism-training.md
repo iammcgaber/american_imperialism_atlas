@@ -17,6 +17,26 @@ sources:
     date: '2004-03-17'
     url: https://www.voanews.com/a/a-13-a-2004-03-17-6-direction/292050.html
     accessed: '2026-12-10'
+  - id: ulmer-2004
+    type: web-page
+    kind: primary
+    title: Special Forces Support Pan Sahel Initiative in Africa
+    authors: ['Ulmer, Phillip']
+    container: DVIDS (DefenseLink archive)
+    publisher: American Forces Press Service
+    date: '2004-03-07'
+    url: https://www.dvidshub.net/news/533979/special-forces-support-pan-sahel-initiative-africa
+    accessed: '2026-12-10'
+    note: Archived on DVIDS on 4 July 2025.
+  - id: crs-rl34639-2008
+    type: report
+    kind: secondary
+    title: 'The Department of Defense Role in Foreign Assistance: Background, Major Issues, and Options for Congress'
+    container: CRS Report RL34639
+    publisher: Congressional Research Service
+    date: '2008-12-09'
+    url: https://www.everycrsreport.com/reports/RL34639.html
+    accessed: '2026-12-10'
   - id: bullard-2006
     type: journal-article
     kind: secondary
@@ -63,6 +83,15 @@ sources:
     publisher: Defense One
     date: '2014-05-27'
     url: https://www.defenseone.com/threats/2014/05/us-special-ops-adds-african-presence-secret-price-tag-70-million/85225
+    accessed: '2026-12-10'
+    note: Summarizes Eric Schmitt's New York Times report of 26 May 2014.
+  - id: stripes-2014
+    type: news-article
+    kind: secondary
+    title: 'Report: US commandos training counterterror teams in Africa'
+    publisher: Stars and Stripes
+    date: '2014-05-28'
+    url: https://www.stripes.com/news/2014-05-27/report-us-commandos-training-counterterror-teams-in-africa-1831682.html
     accessed: '2026-12-10'
     note: Summarizes Eric Schmitt's New York Times report of 26 May 2014.
   - id: turse-2022-nation
@@ -121,18 +150,38 @@ sources:
     date: '2020-03-03'
     url: https://www.everycrsreport.com/reports/IF11444.html
     accessed: '2026-12-10'
+  - id: africom-2025-atar
+    type: web-page
+    kind: primary
+    title: Military Flight Showcases Power Projection, Supports Partner Training
+    container: DVIDS
+    publisher: U.S. Africa Command
+    date: '2025-11-20'
+    url: https://www.dvidshub.net/news/551990/military-flight-showcases-power-projection-supports-partner-training
+    accessed: '2026-12-10'
+  - id: africom-2026-atar
+    type: web-page
+    kind: primary
+    title: U.S., Mauritanian forces showcase power projection and interoperability
+    container: DVIDS
+    publisher: U.S. Africa Command
+    date: '2026-06-25'
+    url: https://www.dvidshub.net/news/568641/us-mauritanian-forces-showcase-power-projection-and-interoperability
+    accessed: '2026-12-10'
 videos: []
 resources: []
 status: draft
 last_reviewed: '2026-12-10'
 ---
 
-U.S. engagement with Mauritania's security forces has grown since the early 2000s as U.S. officials came to see the country as "an able counterterrorism partner," though coups in 2005 and 2008 and the persistence of hereditary slavery have strained relations [@crs-if11444-2020]. The first special forces training came under the State Department's Pan-Sahel Initiative. In March 2004 U.S. Army Special Forces troops finished counterterrorism training of soldiers in Mali and Mauritania, and a U.S. contractor was hired to maintain military equipment given to Mauritanian forces [@voa-2004-pan-sahel].
+U.S. engagement with Mauritania's security forces has grown since the early 2000s as U.S. officials came to see the country as "an able counterterrorism partner," though coups in 2005 and 2008 and the persistence of hereditary slavery have strained relations [@crs-if11444-2020]. The first special forces training came under the State Department's Pan-Sahel Initiative. The initiative aimed to train and equip a rapid-reaction company of about 100 soldiers in each of Mali, Mauritania, Niger and Chad [@crs-rl34639-2008]. In early 2004 a team from the 1st Battalion, 10th Special Forces Group gave foreign internal defense training at Atar, Mauritania, including a joint airborne operation with the Mauritanian 1st Battalion Commando Parachutists [@ulmer-2004]. By mid-March the training in Mali and Mauritania was ending, and a U.S. contractor was maintaining military equipment given to Mauritanian forces [@voa-2004-pan-sahel].
 
-On 3 August 2005 the palace guard overthrew President Maaouiya Ould Taya. Washington condemned the coup and suspended non-humanitarian aid, but within months it was working with the new junta through the Pan-Sahel Initiative, in which U.S. troops trained and equipped Mauritanian forces [@bullard-2006].
+On 3 August 2005 the palace guard overthrew President Maaouiya Ould Taya. Washington condemned the coup and suspended non-humanitarian aid. Writing in March 2006, Alice Bullard reported that the United States was nonetheless cooperating with the junta through U.S. troops training and equipping Mauritanian forces; she called this the Pan-Sahel Initiative [@bullard-2006]. By then the initiative had formally been succeeded, in 2005, by the Trans-Sahara Counter-Terrorism Initiative, which had substantial Defense Department support and became the Trans-Sahara Counterterrorism Partnership in 2006 [@crs-rl34639-2008].
 
 In August 2008 General Mohamed Ould Abdel Aziz, who had also taken part in the 2005 coup, overthrew President Sidi Ould Cheikh Abdallahi, whose election in 2007 had been seen as a democratic breakthrough. A U.S. European Command spokesman said Aziz "is a senior official and we have a bilateral relationship with him as we coordinate our security cooperation programs" [@coon-2008]. As the law required after a coup, the United States froze more than $22 million in aid, including $15 million in military-to-military aid and more than $4 million in peacekeeping training [@voa-2008-aid-cut]. The restriction was lifted after elections in 2009 [@crs-if11267-2021].
 
-In 2013 U.S. special operations trainers began a program, paid for in part with classified Pentagon funds, to build elite counterterrorism units in Mauritania, Niger, Mali and Libya; about $70 million went to the Niger and Mauritania battalions [@watson-2014]. Retired Brigadier General Don Bolduc, who led Special Operations Command Africa until 2017, later said American commandos saw combat in at least 13 African countries between 2013 and 2017, Mauritania among them. No details of that fighting have been made public [@turse-2022-nation]. The journalist Nick Turse counts Mauritania's 2008 coup among at least nine coup attempts in West Africa since 2008 by officers the United States had trained [@turse-2022-rolling-stone].
+In May 2014 The New York Times reported that U.S. special operations trainers, including Green Berets and Delta Force, were building elite counterterrorism units in Libya, Niger, Mauritania and Mali, partly with classified Pentagon funds. The Pentagon was reported to be spending nearly $70 million to develop a battalion in Niger and a similar unit in Mauritania, both still in their "formative stages" [@stripes-2014; @watson-2014]. Retired Brigadier General Don Bolduc, who led Special Operations Command Africa until 2017, later said American commandos saw combat in at least 13 African countries between 2013 and 2017, Mauritania among them. No details of that fighting have been made public [@turse-2022-nation]. The journalist Nick Turse counts Mauritania's 2008 coup among at least nine coup attempts in West Africa since 2008 by officers the United States had trained [@turse-2022-rolling-stone].
 
 In February 2020 Mauritania hosted Flintlock, U.S. Africa Command's largest annual special operations exercise, at Atar, Kaédi and Nouakchott, with an outstation in Senegal; more than 1,600 troops from 30 countries took part [@garamone-2020; @africom-2020-flintlock-kaedi]. It did so while some U.S. counterterrorism aid was suspended over slavery under the Trafficking Victims Protection Act [@crs-if11444-2020]. In late 2021 U.S. and Mauritanian special operations teams trained together in Nouakchott for a month on marksmanship, small-unit tactics, infiltration and interdiction, one of several such training events [@socafrica-2021-jcet].
+
+The wider military partnership has continued beyond special operations. In November 2025 U.S. Air Force joint terminal attack controllers trained Mauritanian Air Force personnel at Atar, guiding a B-52H bomber through simulated bombing runs [@africom-2025-atar]. In June 2026 two B-52H bombers flew over Atar during a training event with Mauritanian and Czech forces [@africom-2026-atar]. AFRICOM's releases describe these as air force training, not special operations activity.
