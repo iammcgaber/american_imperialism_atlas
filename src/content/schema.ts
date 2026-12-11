@@ -251,7 +251,7 @@ export interface QuizQuestion extends QuizQuestionFrontmatter {
  *
  * See docs/bases.md for where the list comes from and how locations are chosen.
  */
-export const BASE_CATEGORIES = ['persistent', 'other'] as const
+export const BASE_CATEGORIES = ['persistent', 'other', 'historical'] as const
 export type BaseCategory = (typeof BASE_CATEGORIES)[number]
 
 export const baseLocationSchema = z
@@ -274,9 +274,10 @@ export const baseFrontmatterSchema = z
     /** Host country or territory, ISO 3166-1 alpha-2. */
     country: countryCodeSchema,
     /**
-     * `persistent`: used by the U.S. military for at least 15 years, with some U.S. operational
-     * control. `other`: newer or host-run sites with a lasting U.S. presence or access. These are
-     * the Congressional Research Service's categories (report R48123).
+     * Active bases use the Congressional Research Service's categories (report R48123):
+     * `persistent`, used by the U.S. military for at least 15 years, with some U.S. operational
+     * control, and `other`, newer or host-run sites with a lasting U.S. presence or access.
+     * `historical`: a base the U.S. military has left. It needs a sourced `closed` date.
      */
     category: z.enum(BASE_CATEGORIES),
     /** Leave out when no source gives the location; then explain in `location_note`. */
@@ -301,6 +302,12 @@ export const baseFrontmatterSchema = z
           ? 'Say what an approximate location marks (a town, port or airport)'
           : 'Say why the base has no location',
       })
+    }
+    if (base.category === 'historical' && !base.closed) {
+      ctx.addIssue({ code: 'custom', path: ['closed'], message: 'A historical base needs a closed date from a source' })
+    }
+    if (base.category !== 'historical' && base.closed) {
+      ctx.addIssue({ code: 'custom', path: ['category'], message: 'A base with a closed date is historical: set category: historical' })
     }
     if (base.opened && base.closed && dateBound(base.closed, 'latest') < dateBound(base.opened, 'earliest')) {
       ctx.addIssue({ code: 'custom', path: ['closed'], message: 'closed is before opened' })

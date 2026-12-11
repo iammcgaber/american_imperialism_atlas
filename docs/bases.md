@@ -35,6 +35,17 @@ repository marks it "In Copyright". The workbook lets anyone use and cite the da
 to redistribute or adapt it, which this repo's CC BY-SA content needs. Don't add its rows without written permission
 from the author.
 
+## Historical bases
+
+Bases the U.S. military has left use `category: historical`. They are drawn as amber diamonds, so they differ from
+active bases in shape as well as color, and the map key, marker labels, country panel and base details all say
+"historical". A historical base needs a sourced `closed` date, and a base with a `closed` date must be historical
+(`pnpm content:check` enforces both). The CRS list has only active bases, so each historical base cites its own sources,
+preferably primary ones such as *Foreign Relations of the United States*, and has a short cited body.
+
+The first historical bases are the five Cold War U.S. sites in Morocco (Ben Guerir, Sidi Slimane, Boulhaut, Nouasseur
+and Port Lyautey/Kenitra), set up under a 1950 agreement with France and given up between 1960 and 1978.
+
 ## Locations
 
 Coordinates come from [Wikidata](https://www.wikidata.org/) (CC0), and each base records the item they come from.
@@ -66,7 +77,7 @@ id: soto-cano-air-base            # same as the file name
 name: 'Soto Cano Air Base'
 other_names: ['Palmerola Air Base']   # optional
 country: HN                       # host country or territory, ISO 3166-1 alpha-2
-category: persistent              # persistent | other
+category: persistent              # persistent | other | historical
 location: { ... }                 # see above
 related: [honduras-1988-troop-deployment]   # optional: ids of entries in content/interventions
 opened: 1983                      # optional, only with a source
@@ -81,5 +92,6 @@ last_reviewed: 2026-12-08
   argument. The CRS row is enough.
 - A body is optional. If you write one, it follows the entry rules: every paragraph cites a source, no images or long
   quotes. A source may support only the frontmatter and go uncited in the body.
-- `opened` and `closed` are there for historical bases and the time slider. Fill them only from a source.
+- `opened` and `closed` are there for historical bases and the time slider. Fill them only from a source. `closed`
+  is required for, and only allowed on, a historical base.
 - `pnpm content:check` validates every base, including that `related` ids exist.

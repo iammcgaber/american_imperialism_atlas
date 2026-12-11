@@ -73,6 +73,7 @@
                   <Button label="Try again" size="small" severity="secondary" @click="syncBasesLayer" />
                 </div>
                 <template v-else>
+                  <p class="font-semibold">Active</p>
                   <p class="flex items-center gap-2">
                     <span class="atlas-base atlas-base--persistent atlas-base--legend" aria-hidden="true"><span /></span>
                     {{ CATEGORY_LABELS.persistent }}
@@ -81,11 +82,23 @@
                     <span class="atlas-base atlas-base--other atlas-base--legend" aria-hidden="true"><span /></span>
                     {{ CATEGORY_LABELS.other }}
                   </p>
+                  <p v-if="historicalBaseCount" class="mt-1 font-semibold">No longer used</p>
+                  <p v-if="historicalBaseCount" class="flex items-center gap-2">
+                    <span class="atlas-base atlas-base--historical atlas-base--legend" aria-hidden="true"><span /></span>
+                    {{ CATEGORY_LABELS.historical }}
+                  </p>
+                  <p v-if="historicalBaseCount" class="mt-1 flex items-center gap-2">
+                    <span class="atlas-base-cluster atlas-base-cluster--mixed atlas-base-cluster--legend" aria-hidden="true"><span>3</span></span>
+                    Group that includes historical bases
+                  </p>
                   <p class="mt-1 text-muted-color">
-                    {{ store.bases.length }} bases listed by the
+                    {{ store.bases.length - historicalBaseCount }} active bases listed by the
                     <a :href="CRS_URL" target="_blank" rel="noopener noreferrer" class="text-primary underline hover:no-underline">Congressional Research Service</a>
                     (2024). Counts that include smaller sites reach about 750
                     (<a :href="VINE_URL" target="_blank" rel="noopener noreferrer" class="text-primary underline hover:no-underline">Vine, 2021</a>).
+                    <template v-if="historicalBaseCount">
+                      {{ historicalBaseCount === 1 ? '1 historical base' : `${historicalBaseCount} historical bases` }}, each with its own sources.
+                    </template>
                   </p>
                 </template>
               </div>
@@ -120,8 +133,8 @@ import StrikeDetail from './StrikeDetail.vue'
 import { STRIKES_ATTRIBUTION, strikeClusterIconFor, strikeIconFor, strikeLabel } from './map/strikesLayer'
 import { useStrikes } from '@/composables/useStrikes'
 import { countStrikes, type Strike } from '@/data/strikes'
-import { CATEGORY_LABELS } from '@/data/bases'
-import { countryName } from '@/data/countries'
+import { CATEGORY_LABELS, isActive } from '@/data/bases'
+import { countryName, formatPartialDate } from '@/data/countries'
 import { MAP_LAYERS } from '@/data/map-layers'
 import { pointFocusRequested, useMapLayers } from '@/composables/useMapLayers'
 import { useAtlasStore } from '@/stores/atlas'
@@ -332,9 +345,14 @@ const pointBase = computed(() =>
   point.value?.layer === 'bases' ? (store.bases.find((base) => base.id === point.value!.id) ?? null) : null,
 )
 
+const historicalBaseCount = computed(() => store.bases.filter((base) => !isActive(base)).length)
+
 function baseLabel(base: MilitaryBase): string {
   const where = base.location?.precision === 'approximate' ? ', approximate location' : ''
-  return `${base.name}, ${countryName(base.country)}. U.S. military base: ${CATEGORY_LABELS[base.category].toLowerCase()}${where}`
+  const kind = isActive(base)
+    ? `U.S. military base: ${CATEGORY_LABELS[base.category].toLowerCase()}`
+    : `Historical U.S. military base${base.closed ? `, closed ${formatPartialDate(base.closed)}` : ''}`
+  return `${base.name}, ${countryName(base.country)}. ${kind}${where}`
 }
 
 function baseIconFor(base: MilitaryBase): L.DivIcon {
@@ -360,11 +378,30 @@ function basesByCountry(bases: MilitaryBase[]): string {
   return sorted.length > 5 ? `${shown.join(', ')} and ${sorted.length - 5} more countries` : shown.join(', ')
 }
 
+/** "7 U.S. bases (2 active, 5 historical)", or "3 U.S. bases" when none is historical. */
+function baseCountLabel(bases: MilitaryBase[]): string {
+  const historical = bases.filter((base) => !isActive(base)).length
+  const total = `${bases.length} U.S. ${bases.length === 1 ? 'base' : 'bases'}`
+  if (historical === 0) return total
+  if (historical === bases.length) return `${total}, all historical`
+  return `${total} (${bases.length - historical} active, ${historical} historical)`
+}
+
+/**
+ * Blue when every base is active, amber when every base is historical. A group that holds any
+ * historical base also carries a small diamond, so the difference doesn't rest on color alone.
+ */
+function baseClusterClass(bases: MilitaryBase[]): string {
+  const historical = bases.filter((base) => !isActive(base)).length
+  if (historical === 0) return ''
+  return historical === bases.length ? ' atlas-base-cluster--historical' : ' atlas-base-cluster--mixed'
+}
+
 function baseClusterIconFor(cluster: MarkerCluster): L.DivIcon {
   const bases = clusterBases(cluster)
   const hasSelected = bases.some((base) => base.id === pointBase.value?.id)
   return L.divIcon({
-    className: `atlas-base-cluster${hasSelected ? ' atlas-base-cluster--selected' : ''}`,
+    className: `atlas-base-cluster${baseClusterClass(bases)}${hasSelected ? ' atlas-base-cluster--selected' : ''}`,
     html: `<span>${bases.length}</span>`,
     iconSize: [32, 32],
   })
@@ -374,7 +411,7 @@ function buildBases(bases: MilitaryBase[]) {
   if (!map || baseGroup) return
   baseGroup = new MarkerClusterGroup({
     iconCreateFunction: baseClusterIconFor,
-    clusterLabel: (cluster) => `${clusterBases(cluster).length} U.S. bases: ${basesByCountry(clusterBases(cluster))}. Zoom in to see them.`,
+    clusterLabel: (cluster) => `${baseCountLabel(clusterBases(cluster))}: ${basesByCountry(clusterBases(cluster))}. Zoom in to see them.`,
     maxClusterRadius: 40,
     showCoverageOnHover: false,
     // Bases that share a spot (several in Okinawa or Kuwait) fan out at the closest zoom.
@@ -398,7 +435,8 @@ function buildBases(bases: MilitaryBase[]) {
   baseGroup.addLayers(markers)
   baseGroup.on('clustermouseover', (event) => {
     const { layer: cluster } = event as ClusterEvent
-    cluster.bindTooltip(basesByCountry(clusterBases(cluster)), { direction: 'top', offset: [0, -14] }).openTooltip()
+    const bases = clusterBases(cluster)
+    cluster.bindTooltip(`${baseCountLabel(bases)}: ${basesByCountry(bases)}`, { direction: 'top', offset: [0, -14] }).openTooltip()
   })
   baseGroup.on('clusterkeypress', (event) => baseGroup && openClusterOnSpace(baseGroup, event))
 }
@@ -773,6 +811,13 @@ onBeforeUnmount(() => {
 .atlas-base--other span {
   background: #ffffff;
 }
+/* Historical bases: amber diamonds, so they differ from active bases in shape as well as color. */
+.atlas-base--historical span {
+  background: #b45309;
+  border-color: #78350f;
+  border-radius: 1px;
+  transform: rotate(45deg);
+}
 .atlas-base:hover span,
 .atlas-base:focus-visible span {
   box-shadow: 0 0 0 1.5px #ffffff, 0 0 0 3.5px #0f172a;
@@ -805,6 +850,38 @@ onBeforeUnmount(() => {
 .atlas-base-cluster:focus-visible span,
 .atlas-base-cluster--selected span {
   box-shadow: 0 0 0 2.5px #0f172a, 0 1px 3px rgb(0 0 0 / 0.25);
+}
+/* Groups holding historical bases: amber when all are historical, plus a diamond badge either way. */
+.atlas-base-cluster--historical span {
+  background: #92400e;
+}
+.atlas-base-cluster--mixed span,
+.atlas-base-cluster--historical span {
+  position: relative;
+}
+.atlas-base-cluster--mixed span::after,
+.atlas-base-cluster--historical span::after {
+  content: '';
+  position: absolute;
+  top: -5px;
+  right: -5px;
+  width: 9px;
+  height: 9px;
+  background: #b45309;
+  border: 1.5px solid #ffffff;
+  box-shadow: 0 0 0 1px #78350f;
+  transform: rotate(45deg);
+}
+.atlas-base-cluster--legend {
+  display: inline-flex;
+  width: 20px;
+  justify-content: center;
+}
+.atlas-base-cluster--legend span {
+  width: 20px;
+  height: 20px;
+  border-radius: 4px;
+  font-size: 10px;
 }
 /* Strike markers: translucent violet circles sized by reported deaths, so overlaps stay visible. */
 .atlas-strike {

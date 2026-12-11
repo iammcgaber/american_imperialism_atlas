@@ -77,6 +77,13 @@ describe('base rules', () => {
     expect(messages(base({ body: 'A claim [@missing].' })).join()).toMatch(/no matching entry/)
   })
 
+  it('needs a closed date for a historical base, and treats a closed base as historical', () => {
+    const historical = base().replace('category: persistent', 'category: historical')
+    expect(messages(historical).join()).toMatch(/historical base needs a closed date/)
+    expect(messages(historical.replace('status:', 'closed: 1963-12\nstatus:'))).toEqual([])
+    expect(messages(base().replace('status:', 'closed: 1963\nstatus:')).join()).toMatch(/category: historical/)
+  })
+
   it('rejects related links to entries that do not exist', () => {
     const files = { 'content/bases/test-base.md': base({ extra: 'related: [no-such-entry]\n' }) }
     expect(checkBases(files, ['iran-1953-coup']).issues.map((i) => i.message).join()).toMatch(/no-such-entry/)
@@ -100,8 +107,9 @@ describe('the bases in content/bases', () => {
   })
 
   it('match the 128 rows of the CRS table, each cited to its row', () => {
-    expect(bases).toHaveLength(128)
-    const rows = bases.map((b) => b.sources.find((s) => s.id === 'crs-r48123')?.pages)
+    const active = bases.filter((b) => b.category !== 'historical')
+    expect(active).toHaveLength(128)
+    const rows = active.map((b) => b.sources.find((s) => s.id === 'crs-r48123')?.pages)
     const numbers = rows.map((pages) => Number(/no\. (\d+)$/.exec(pages ?? '')?.[1]))
     expect(new Set(numbers).size).toBe(128)
     expect(Math.min(...numbers)).toBe(1)
@@ -110,10 +118,16 @@ describe('the bases in content/bases', () => {
 })
 
 describe('basesForCountry', () => {
-  const make = (id: string, country: string, category: 'persistent' | 'other') =>
+  const make = (id: string, country: string, category: MilitaryBase['category']) =>
     ({ id, name: id, country, category }) as MilitaryBase
-  it('lists long-standing bases first, then by name', () => {
-    const list = [make('b', 'JP', 'other'), make('c', 'JP', 'persistent'), make('a', 'JP', 'persistent'), make('d', 'KR', 'persistent')]
-    expect(basesForCountry(list, 'jp').map((b) => b.id)).toEqual(['a', 'c', 'b'])
+  it('lists long-standing bases first, then newer sites, then historical bases, each by name', () => {
+    const list = [
+      make('e', 'JP', 'historical'),
+      make('b', 'JP', 'other'),
+      make('c', 'JP', 'persistent'),
+      make('a', 'JP', 'persistent'),
+      make('d', 'KR', 'persistent'),
+    ]
+    expect(basesForCountry(list, 'jp').map((b) => b.id)).toEqual(['a', 'c', 'b', 'e'])
   })
 })
