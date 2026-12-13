@@ -42,11 +42,12 @@ claim against the cited pages and updated `last_reviewed`.
 | `title`         | yes | Up to 120 characters |
 | `countries`     | yes | ISO 3166-1 alpha-2 codes, uppercase, e.g. `[IR]` |
 | `start`, `end`  | `start` | `YYYY`, `YYYY-MM` or `YYYY-MM-DD`; `end` may not precede `start` |
-| `types`         | yes | One or more of: annexation, assassination-plot, bombing, coup, covert-operation, diplomatic-support, economic-pressure, election-interference, forced-removal, invasion, military-aid, occupation, raid, sanctions, war |
+| `types`         | yes | One or more of: annexation, assassination-plot, bombing, coup, covert-operation, diplomatic-support, economic-pressure, election-interference, forced-removal, invasion, military-aid, occupation, raid, sanctions, torture, war |
 | `summary`       | yes | 20 to 400 characters, plain text |
 | `sources`       | yes | At least two, at least one `kind: primary` |
 | `videos`        | no  | Links to videos on their hosting platform: `title`, `url`, `creator`, `platform`, optional `date`, `note` |
 | `resources`     | no  | Further reading: `title`, `url`, `publisher`, optional `note` |
+| `related`       | no  | Ids of other entries to link from this one, e.g. `[nicaragua-1981-contra-war]`; each must exist |
 | `status`        | yes | `draft` or `reviewed` |
 | `last_reviewed` | yes | `YYYY-MM-DD` |
 

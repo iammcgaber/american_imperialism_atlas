@@ -7,7 +7,7 @@ countries: [XX] # ISO 3166-1 alpha-2 codes
 start: 'YYYY-MM-DD' # or YYYY or YYYY-MM
 end: 'YYYY-MM-DD' # optional
 types: [coup] # annexation, assassination-plot, bombing, coup, covert-operation, diplomatic-support,
-  # economic-pressure, election-interference, forced-removal, invasion, military-aid, occupation, raid, sanctions, war
+  # economic-pressure, election-interference, forced-removal, invasion, military-aid, occupation, raid, sanctions, torture, war
 summary: >-
   One or two plain sentences for the map and list views. No citations here.
 sources:
@@ -28,6 +28,7 @@ sources:
     accessed: 'YYYY-MM-DD'
 videos: []
 resources: []
+related: [] # optional: ids of other entries in content/interventions
 status: draft
 last_reviewed: 'YYYY-MM-DD'
 ---

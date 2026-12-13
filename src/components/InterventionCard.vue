@@ -36,6 +36,17 @@
       </ol>
     </section>
 
+    <section v-if="related.length" class="mt-4">
+      <h4 class="text-sm font-semibold">Related entries</h4>
+      <ul class="mt-1 space-y-1 text-sm">
+        <li v-for="entry in related" :key="entry.id">
+          <RouterLink :to="eventLink(entry.id, entry.countries)" class="text-primary underline hover:no-underline">
+            {{ entry.title }}
+          </RouterLink>
+        </li>
+      </ul>
+    </section>
+
     <section v-if="doc.videos?.length || doc.resources?.length" class="mt-4">
       <h4 class="text-sm font-semibold">Watch and read more</h4>
       <ul class="mt-1 space-y-1 text-sm">
@@ -50,12 +61,25 @@
 </template>
 
 <script setup lang="ts">
+import { computed } from 'vue'
 import { formatRange, formatType } from '@/data/countries'
+import { interventionIndex } from '@/data/content'
 import type { InterventionDocument } from '@/data/types'
-import { useRoute } from 'vue-router'
+import { useRoute, type RouteLocationRaw } from 'vue-router'
 import { mapQuery } from '@/composables/useMapLayers'
 
-defineProps<{ doc: InterventionDocument; code: string; active?: boolean }>()
+const props = defineProps<{ doc: InterventionDocument; code: string; active?: boolean }>()
 
 const route = useRoute()
+
+// Kept in the order the entry lists them. `related` is optional in the raw frontmatter.
+const related = computed(() =>
+  (props.doc.related ?? []).flatMap((id) => interventionIndex.find((entry) => entry.id === id) ?? []),
+)
+
+/** Opens a related entry under the current country when it shares it, otherwise under its first country. */
+function eventLink(id: string, countries: string[]): RouteLocationRaw {
+  const code = countries.includes(props.code) ? props.code : countries[0]!
+  return { name: 'event', params: { code, event: id }, query: mapQuery(route.query) }
+}
 </script>

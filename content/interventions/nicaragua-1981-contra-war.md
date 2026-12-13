@@ -27,6 +27,7 @@ sources:
     accessed: 2026-12-07
 videos: []
 resources: []
+related: [iran-1985-iran-contra-affair]
 status: draft
 last_reviewed: 2026-12-07
 ---
