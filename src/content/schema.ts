@@ -50,6 +50,7 @@ export const INTERVENTION_TYPES = [
   'occupation',
   'raid',
   'sanctions',
+  'torture',
   'war',
 ] as const
 export const interventionTypeSchema = z.enum(INTERVENTION_TYPES)
@@ -184,12 +185,17 @@ export const interventionFrontmatterSchema = z
     sources: z.array(sourceSchema).min(2, 'Every entry needs at least two sources'),
     videos: z.array(videoSchema).default([]),
     resources: z.array(resourceSchema).default([]),
+    /** Ids of other entries to link from this one, e.g. a scandal and the war it grew out of. */
+    related: z.array(slugSchema).default([]),
     /** `draft` entries have not had a human fact-check against their sources yet. */
     status: z.enum(['draft', 'reviewed']),
     last_reviewed: isoDateSchema,
   })
   .strict()
   .superRefine((entry, ctx) => {
+    if (entry.related.includes(entry.id)) {
+      ctx.addIssue({ code: 'custom', path: ['related'], message: 'An entry cannot list itself as related' })
+    }
     if (entry.end && dateBound(entry.end, 'latest') < dateBound(entry.start, 'earliest')) {
       ctx.addIssue({ code: 'custom', path: ['end'], message: 'end is before start' })
     }

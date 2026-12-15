@@ -216,14 +216,25 @@ export function checkQuestions(
   return { questions, issues }
 }
 
-/** Validate a whole set of entries, including checks across files. */
+/**
+ * Validate a whole set of entries, including checks across files: an entry's
+ * `related` links can't point at an entry that doesn't exist.
+ */
 export function checkEntries(files: Record<string, string>): { entries: Intervention[]; issues: ContentIssue[] } {
-  const entries: Intervention[] = []
+  const parsed: Array<{ file: string; entry: Intervention }> = []
   const issues: ContentIssue[] = []
   for (const [file, raw] of Object.entries(files)) {
     const result = parseEntry(raw, file)
-    if (result.ok) entries.push(result.entry)
+    if (result.ok) parsed.push({ file, entry: result.entry })
     else issues.push(...result.issues)
+  }
+  // Ids come from file names, so a link to an entry with problems of its own still resolves.
+  const known = new Set(Object.keys(files).map((file) => file.split(/[\\/]/).pop()!.replace(/\.md$/, '')))
+  const entries: Intervention[] = []
+  for (const { file, entry } of parsed) {
+    const missing = entry.related.filter((id) => !known.has(id))
+    for (const id of missing) issues.push({ file, message: `related: no entry "${id}" in content/interventions` })
+    if (missing.length === 0) entries.push(entry)
   }
   return { entries, issues }
 }

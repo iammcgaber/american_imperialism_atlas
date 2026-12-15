@@ -29,6 +29,7 @@ sources:
     accessed: 2026-12-07
 videos: []
 resources: []
+related: [cuba-1962-mongoose-biological-sabotage-planning]
 status: draft
 last_reviewed: 2026-12-07
 ---

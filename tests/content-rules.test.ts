@@ -140,6 +140,33 @@ describe('parseEntry', () => {
   })
 })
 
+describe('related entries', () => {
+  const file = (id: string) => `content/interventions/${id}.md`
+
+  it('accepts links to entries that exist', () => {
+    const { entries, issues } = checkEntries({
+      [file('test-entry')]: entry({ extra: 'related: [other-entry]\n' }),
+      [file('other-entry')]: entry({ id: 'other-entry' }),
+    })
+    expect(issues).toEqual([])
+    expect(entries.find((e) => e.id === 'test-entry')?.related).toEqual(['other-entry'])
+  })
+
+  it('defaults to no links', () => {
+    const result = parseEntry(entry(), file('test-entry'))
+    expect(result.ok && result.entry.related).toEqual([])
+  })
+
+  it('rejects a link to a missing entry', () => {
+    const { issues } = checkEntries({ [file('test-entry')]: entry({ extra: 'related: [no-such-entry]\n' }) })
+    expect(issues.map((issue) => issue.message)).toContain('related: no entry "no-such-entry" in content/interventions')
+  })
+
+  it('rejects a link to itself', () => {
+    expect(messages(entry({ extra: 'related: [test-entry]\n' }))).toContain('related: An entry cannot list itself as related')
+  })
+})
+
 describe('content/interventions', () => {
   const dir = join(process.cwd(), 'content', 'interventions')
   const files = Object.fromEntries(
