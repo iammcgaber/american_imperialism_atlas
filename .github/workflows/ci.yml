@@ -1,12 +1,25 @@
 # Checks every pull request and every push to main. App Platform deploys main on push by itself,
-# so this run is a report, not a gate.
+# so this run is a report, not a gate. Changes that touch only the docs listed under
+# paths-ignore skip CI: nothing in the app or the content check reads those files.
 # Uses `pull_request`, never `pull_request_target`, so code from a fork runs without secrets.
 name: CI
 
 on:
   pull_request:
+    # ready_for_review starts the full run when a draft is marked ready.
+    types: [opened, reopened, synchronize, ready_for_review]
+    paths-ignore: &docs-only
+      - 'docs/**'
+      - 'README.md'
+      - 'CONTRIBUTING.md'
+      - 'LICENSING.md'
+      - 'THIRD_PARTY_NOTICES.md'
+      - 'LICENSE'
+      - '.github/pull_request_template.md'
+      - '.github/dependabot.yml'
   push:
     branches: [main]
+    paths-ignore: *docs-only
 
 permissions:
   contents: read
@@ -37,8 +50,12 @@ jobs:
         run: pnpm run --if-present content:check
       - run: pnpm run build
 
+  # Draft pull requests get only the quick checks above. The browser tests run once the pull
+  # request is marked ready, on every push after that, and on every push to main.
+  # Skips only when draft is exactly true, so a missing value runs everything.
   e2e:
     name: Browser tests (accessibility and smoke)
+    if: github.event.pull_request.draft != true
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
