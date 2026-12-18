@@ -46,6 +46,12 @@ preferably primary ones such as *Foreign Relations of the United States*, and ha
 The first historical bases are the five Cold War U.S. sites in Morocco (Ben Guerir, Sidi Slimane, Boulhaut, Nouasseur
 and Port Lyautey/Kenitra), set up under a 1950 agreement with France and given up between 1960 and 1978.
 
+Four former U.S. sites in Greenland follow: Narsarsuaq (Bluie West One, 1941–1958), Sondrestrom (Bluie West Eight,
+1941–1992), the Grønnedal naval station and the Army garrison at the Ivittuut cryolite mine (Bluie West Seven, handed
+to Denmark in 1951), and Camp Century in the ice sheet (1959–1967). Pituffik, the one active U.S. base there, comes
+from the CRS list. The 2026 U.S.-Denmark-Greenland agreement allows new U.S. defense areas at Narsarsuaq and
+Mestersvig; add them as active bases only once a source shows they have been set up.
+
 ## Locations
 
 Coordinates come from [Wikidata](https://www.wikidata.org/) (CC0), and each base records the item they come from.
