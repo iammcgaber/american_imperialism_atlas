@@ -38,6 +38,7 @@ sources:
     accessed: 2026-12-07
 videos: []
 resources: []
+related: [vietnam-1962-napalm]
 status: draft
 last_reviewed: 2026-12-07
 ---

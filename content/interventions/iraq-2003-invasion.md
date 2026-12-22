@@ -59,7 +59,7 @@ sources:
     accessed: 2026-12-13
 videos: []
 resources: []
-related: [iraq-2003-abu-ghraib-abuse]
+related: [iraq-2003-abu-ghraib-abuse, iraq-2003-firebombs]
 status: draft
 last_reviewed: 2026-12-07
 ---

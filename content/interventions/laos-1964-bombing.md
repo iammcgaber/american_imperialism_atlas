@@ -40,6 +40,7 @@ sources:
     accessed: 2026-12-07
 videos: []
 resources: []
+related: [laos-1966-napalm]
 status: draft
 last_reviewed: 2026-12-07
 ---

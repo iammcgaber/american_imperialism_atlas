@@ -40,6 +40,7 @@ resources:
     url: https://guides.loc.gov/world-of-1898
     publisher: Library of Congress
     note: Research guide with chronologies and primary sources on the Philippines in 1898.
+related: [philippines-1951-napalm-supply]
 status: draft
 last_reviewed: 2026-12-06
 ---

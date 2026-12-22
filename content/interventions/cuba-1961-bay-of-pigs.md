@@ -29,7 +29,7 @@ sources:
     accessed: 2026-12-07
 videos: []
 resources: []
-related: [cuba-1962-mongoose-biological-sabotage-planning]
+related: [cuba-1962-mongoose-biological-sabotage-planning, cuba-1961-napalm-air-strikes]
 status: draft
 last_reviewed: 2026-12-07
 ---
