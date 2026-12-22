@@ -29,6 +29,7 @@ sources:
     accessed: 2026-12-07
 videos: []
 resources: []
+related: [greece-1948-napalm]
 status: draft
 last_reviewed: 2026-12-07
 ---

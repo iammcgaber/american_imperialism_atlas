@@ -74,6 +74,7 @@ sources:
     accessed: 2026-12-16
 videos: []
 resources: []
+related: [korea-1950-napalm]
 status: draft
 last_reviewed: 2026-12-07
 ---

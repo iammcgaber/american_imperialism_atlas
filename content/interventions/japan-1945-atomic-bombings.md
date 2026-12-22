@@ -37,6 +37,7 @@ sources:
     accessed: 2026-12-07
 videos: []
 resources: []
+related: [japan-1945-firebombing]
 status: draft
 last_reviewed: 2026-12-07
 ---
